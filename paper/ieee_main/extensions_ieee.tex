@@ -1,0 +1,27 @@
+% Results-section extensions for IEEE main (journal sources unchanged)
+
+\input{tables/throughput_summary.tex}
+
+\input{tables/fragmentation.tex}
+
+\input{tables/vault_ops.tex}
+
+\input{figures/vault_sequence.tex}
+
+\subsection{Parallel Throughput Detail}
+Fig.~\ref{fig:tps} plots the relative index at batch 64. Table~\ref{tab:throughput-summary} lists representative configurations; the 3-run mean at $8\times 64$ is $48{,}621$ vs.\ $8{,}555$ vps ($17.5 \pm 3.4\%$). Parallelism raises absolute throughput for both schemes but does not close the gap on AVX2-only hardware.
+
+\subsection{Fragmentation Detail}
+With 3309-byte signatures, exactly three datagrams are required per transaction. At 0\%, 1\%, 5\%, and 10\% loss, success rates are 100\%, 97.3\%, 85.4\%, and 73.3\%. Independent loss per fragment yields $0.95^3 \approx 85.7\%$ theoretical baseline at 5\% loss.
+
+\subsection{Scheduler and Vault Detail}
+Calibrated $W_{base}{=}5000$, $\alpha{=}50{,}000$, $\beta{=}\gamma{=}0$, $T_{cpu}{\approx}0.196$. CU stays below 1.4M for up to 64 concurrent verifications. Vault id \texttt{d0982cd213b59cbd} verified deposit/withdraw and \texttt{verify-fail} with JSONL audit trails.
+
+\subsection{Discussion}
+\textbf{Validity.} Sealevel-\emph{inspired} workload, not live validator TPS. Three runs on one laptop; we report vps and relative indices only.
+
+\textbf{Server projection.} Table~\ref{tab:server-projection} summarizes literature AVX-512/GPU speedups~\cite{zheng2023optimized,chung2023gpuavx512,nguyen2025gpu_dilithium}.
+
+\textbf{Network.} Fragmentation above 97\% at 1\% loss motivates TPU retransmission or FEC~\cite{gharavi2023pqc_tls,petrov2026fragmentation}.
+
+\textbf{RWA.} Off-chain vault custody decouples migration from consensus hot paths~\cite{duarte2023pq_blockchain}; SigVerify remains the admission bottleneck.

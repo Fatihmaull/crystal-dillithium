@@ -1,0 +1,22 @@
+% Auto-generated summary throughput
+\begin{table}[htbp]
+\centering
+\caption{Representative batch throughput configurations (single run canonical CSV).}
+\label{tab:throughput-summary}
+\begin{tabular}{lrrrr}
+\toprule
+Scheme & Threads & Batch & vps & Rel.\ index (\%) \\
+\midrule
+Ed25519 & 1 & 1 & 13609 & 100.0 \\
+Dilithium3 & 1 & 1 & 2557 & 0.0 \\
+Ed25519 & 4 & 32 & 28494 & 100.0 \\
+Dilithium3 & 4 & 32 & 5821 & 0.0 \\
+Ed25519 & 8 & 64 & 46646 & 100.0 \\
+Dilithium3 & 8 & 64 & 9273 & 19.9 \\
+Ed25519 & 8 & 128 & 44564 & 95.5 \\
+Dilithium3 & 8 & 128 & 8396 & 18.0 \\
+\midrule
+\multicolumn{5}{l}{\textit{3-run mean @ 8$\times$64:} Ed25519 48621 vps; Dilithium3 8555 vps; index 17.5$\pm$3.4\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

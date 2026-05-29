@@ -1,0 +1,17 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.7cm and 1.1cm,
+  actor/.style={draw, rounded corners, minimum width=2.2cm, minimum height=0.7cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[actor] (user) {Operator};
+\node[actor, right=of user] (vault) {pqc-vault};
+\node[actor, right=of vault] (log) {vault\_events.jsonl};
+\draw[arr] (user) -- node[above,font=\footnotesize] {init / deposit / withdraw} (vault);
+\draw[arr] (vault) -- node[above,font=\footnotesize] {append audit} (log);
+\draw[arr] (vault.south) to[bend right=35] node[below,font=\footnotesize] {Dilithium3 sign+verify} (user.south);
+\end{tikzpicture}
+\caption{Off-chain Quantum-Resistant Vault control flow (not on-chain consensus).}
+\label{fig:vault-seq}
+\end{figure}

@@ -1,0 +1,59 @@
+%% Journal manuscript — modular 18+ page target
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\graphicspath{{../../paper/figures/}}
+
+\title{CRYSTALS-Dilithium Verification on a Sealevel-Inspired Runtime:\\
+Empirical Gaps, Network Fragmentation, and CU-Aware Scheduling for Solana-Class Blockchains}
+
+\author{
+Wisnu Uriawan$^{1}$ \and Muhammad Fatih Maulana$^{1}$ \and Muhammad Fauzan Ashshidiq$^{1}$ \\
+Muhammad Nur Daffa Naufal Putra$^{1}$ \and Muhammad Fakhruddin Al Farrosy$^{1}$ \\[0.5em]
+\small $^{1}$Informatics Department, UIN Sunan Gunung Djati Bandung, Indonesia \\
+\small Corresponding author: wisnu\_u@uinsgd.ac.id
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+High-throughput blockchains such as Solana depend on batched Ed25519 verification in SigVerify and parallel execution in Sealevel, yet Shor's algorithm threatens long-lived elliptic-curve keys once fault-tolerant quantum computers arrive. CRYSTALS-Dilithium (ML-DSA, security level~3) is a leading post-quantum replacement, but larger signatures and lattice arithmetic challenge 1280-byte datagram limits and compute-unit (CU) metering. We present an integrated evaluation framework---micro-benchmarks, fragmentation simulation, $W_{total}$ scheduling, and an off-chain vault---with reproducible artifacts on a client-class Intel Core i7-8550U (AVX2, no CUDA). Three independent benchmark runs yield median verification latencies of $51.6 \pm 3.5\,\mu$s (Ed25519) versus $281.7 \pm 26.9\,\mu$s (Dilithium3), a ${\approx}5.5\times$ gap; Mann--Whitney and Welch tests reject equal distributions ($p \approx 0$, Cohen's $d \approx 1.10$). At eight threads and batch size~64, the relative throughput index is $17.5 \pm 3.4\%$ ($48{,}621$ vs.\ $8{,}555$ verifications/s mean). Fragmentation simulations require three datagrams per signature and achieve 97.3\% reassembly at 1\% packet loss (85.4\% at 5\%). A calibrated scheduler avoids CU stalls below 64 concurrent verifications on a 1.4M CU cap. We map results to Solana's TPU/SigVerify pipeline and separate \emph{measured} laptop results from \emph{projected} AVX-512/GPU accelerators in the literature. Data and scripts are released for artifact evaluation (Zenodo DOI pending).
+\end{abstract}
+
+\noindent\textbf{Highlights}
+\begin{itemize}
+\item Three-run reproducible Ed25519 vs.\ Dilithium3 benchmarks on a Sealevel-inspired parallel Rust harness.
+\item Formal statistics (Mann--Whitney, Welch, Cohen's $d$) and full throughput matrix with heatmaps.
+\item MTU fragmentation sensitivity and $W_{total}$ ablation tied to measured $T_{cpu}$.
+\item Solana SigVerify/CU architectural traceability without mainnet TPS claims.
+\item Off-chain Dilithium3 vault with deposit, withdraw, and negative verification tests.
+\end{itemize}
+
+\input{sections/01_intro}
+\input{sections/02_background}
+\input{sections/03_related}
+\input{sections/04_framework}
+\input{sections/05_implementation}
+\input{sections/06_design}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/10_conclusion}
+\input{sections/09_appendix}
+
+\bibliographystyle{plainnat}
+\bibliography{../../reference}
+
+\end{document}

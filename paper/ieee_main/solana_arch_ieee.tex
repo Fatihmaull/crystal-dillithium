@@ -1,0 +1,25 @@
+% IEEE-safe Solana pipeline figure (no \\ in below= labels)
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.0cm,
+  box/.style={draw, rounded corners, minimum width=2.1cm, minimum height=0.75cm, align=center, font=\small},
+  note/.style={font=\footnotesize, align=center},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (net) {Network};
+\node[box, right=of net] (tpu) {TPU ingress};
+\node[box, right=of tpu] (sig) {SigVerify};
+\node[box, right=of sig] (bank) {Banking};
+\node[box, right=of bank] (sea) {Sealevel};
+\draw[arr] (net) -- (tpu);
+\draw[arr] (tpu) -- (sig);
+\draw[arr] (sig) -- (bank);
+\draw[arr] (bank) -- (sea);
+\node[note, below=0.4cm of tpu] {PQC fragments};
+\node[note, below=0.4cm of sig] {Ed25519 / Dilithium};
+\node[note, below=0.4cm of sea] {$W_{total}$ CU};
+\end{tikzpicture}
+\caption{Solana validator pipeline with PQC integration points (conceptual mapping).}
+\label{fig:solana-arch}
+\end{figure*}

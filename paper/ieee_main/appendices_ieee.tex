@@ -1,0 +1,23 @@
+% Appendices for IEEE main.tex (use inside \onecolumn ... \twocolumn)
+\section{Extended Throughput Data}\label{sec:appendix-ieee}
+\input{tables/throughput_appendix_8t.tex}
+
+\section{Full Throughput Matrix}\label{sec:app-full-ieee}
+\input{tables/throughput_full}
+
+\section{Fragmentation Sensitivity}\label{sec:app-frag-ieee}
+\input{tables/fragmentation_sensitivity}
+
+\section{Scheduler Ablation}\label{sec:app-sched-ieee}
+\input{tables/scheduler_ablation}
+
+\section{Supplementary Heatmap}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{throughput_heatmap.pdf}
+\caption{Relative TPS index heatmap (threads $\times$ batch).}
+\label{fig:heatmap-app-ieee}
+\end{figure}
+
+\section{Artifact Reproduction}\label{sec:app-artifact-ieee}
+Run \texttt{scripts/run\_all.ps1}, then \texttt{generate\_latex\_tables.py} and \texttt{build\_paper.ps1}. All CSV/JSON under \texttt{experiments/results/}. Zenodo tag \texttt{v1.0-artifact} pending.

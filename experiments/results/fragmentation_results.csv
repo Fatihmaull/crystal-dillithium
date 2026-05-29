@@ -1,0 +1,5 @@
+packet_loss_rate,trials,reconstruction_success_pct,avg_fragments_per_tx,signature_bytes,mtu_bytes,header_bytes,gossip_latency_increase_pct
+0.0,10000,100.0,3.0,3309,1280,48,16.0
+0.01,10000,97.31,3.0,3309,1280,48,16.0
+0.05,10000,85.37,3.0,3309,1280,48,16.0
+0.1,10000,73.25,3.0,3309,1280,48,16.0

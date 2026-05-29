@@ -1,0 +1,28 @@
+\section{Experimental Design}\label{sec:design}
+
+\subsection{Platform}
+Table~\ref{tab:platform} lists the measured environment. This is a \textbf{client-class} machine (Intel Core i7-8550U, 20~GB RAM, Windows 10) with AVX2 only---distinct from server validators with AVX-512 and discrete GPUs.
+
+\input{tables/platform.tex}
+
+\subsection{Three-run protocol}
+Benchmarks were executed three times with \texttt{PQC\_RUN\_ID}$\in\{1,2,3\}$ and seed offset per run. Aggregates report mean of per-run statistics with standard deviation across runs (\texttt{latency\_aggregate.csv}, \texttt{throughput\_aggregate.csv}). Formal tests pool subsampled latency draws across runs (\texttt{latency\_samples\_all\_runs.csv}).
+
+\subsection{Metrics}
+\begin{itemize}
+    \item \textbf{Latency:} mean, median, P95 ($\mu$s) per scheme per run.
+    \item \textbf{Throughput:} verifications per second and relative TPS index (\%) vs.\ Ed25519 at the same threads/batch.
+    \item \textbf{Fragmentation:} reconstruction success (\%), average fragments per transaction, gossip penalty model.
+    \item \textbf{Scheduler:} $W_{total}$, aggregate CU, utilization (\%), stall flag per concurrency level.
+    \item \textbf{Vault:} operation success and sign+verify latency from audit log.
+\end{itemize}
+
+\subsection{Hypotheses}
+\textbf{H1:} Dilithium3 median latency exceeds Ed25519 (expect ${\approx}5\times$ on AVX2).\\
+\textbf{H2:} Relative TPS index at 8$\times$64 is below 25\% on the laptop.\\
+\textbf{H3:} Reassembly success exceeds 95\% at 1\% independent packet loss with $k{=}3$ fragments.\\
+\textbf{H4:} Calibrated $W_{total}$ avoids per-transaction CU stalls below concurrency 64 on a 1.4M cap.\\
+\textbf{H5:} Vault deposit/withdraw verify; \texttt{verify-fail} rejects mismatched messages.
+
+\subsection{Statistical analysis}
+Mann--Whitney U (normal approximation), Welch $t$-test, and Cohen's $d$ compare Ed25519 vs.\ Dilithium3 latency pools at $\alpha{=}0.05$. Results are exported to \texttt{statistical\_tests.json}. Bootstrap 95\% CIs for means appear in \texttt{latency\_ci95.csv}.

@@ -1,0 +1,34 @@
+\section{Implementation}\label{sec:implementation}
+
+\subsection{Repository layout}
+The artifact is organized for replication:
+\begin{itemize}
+    \item \texttt{experiments/bench/} --- Rust crate with \texttt{pqc-bench} and \texttt{pqc-vault} binaries.
+    \item \texttt{experiments/network/fragment\_sim.py} --- fragmentation and sensitivity CSVs.
+    \item \texttt{experiments/scheduler/w\_total\_sim.py} --- CU scheduler and ablation.
+    \item \texttt{experiments/results/} --- all paper numbers (CSV/JSON); do not hand-edit.
+    \item \texttt{scripts/run\_all.ps1} --- one-command reproduction on Windows.
+    \item \texttt{scripts/stats\_analysis.py} --- Mann--Whitney, Welch, Cohen's $d$.
+    \item \texttt{paper/figures/} --- PDF/PNG plots for LaTeX.
+\end{itemize}
+
+\subsection{Rust benchmark details}
+\texttt{pqc-bench} exports per-run files when \texttt{PQC\_RUN\_ID} is set: \texttt{latency\_single\_run\{i\}.csv}, \texttt{throughput\_batch\_run\{i\}.csv}, \texttt{tps\_relative\_run\{i\}.csv}, and pooled \texttt{latency\_samples\_run\{i\}.csv}. Run~1 also mirrors canonical filenames for backward compatibility. Platform metadata is written to \texttt{summary.json} (CPU note, iteration counts, signature byte lengths).
+
+\subsection{Python simulators}
+\texttt{fragment\_sim.py} loads Dilithium signature size from \texttt{summary.json} when present. \texttt{w\_total\_sim.py} calibrates $T_{cpu}$ from \texttt{tps\_relative.csv} at 8 threads and batch 64, performs grid search over $(\alpha,\beta,\gamma)$, writes \texttt{scheduler\_results.csv} and \texttt{scheduler\_ablation.csv}, and records a literature-based $T_{gpu}$ projection (0.35) for server scenarios without executing GPU code.
+
+\subsection{Vault prototype}
+\texttt{pqc-vault} commands: \texttt{init}, \texttt{deposit [amount]}, \texttt{withdraw [amount]}, \texttt{verify-fail}. Each successful operation appends a JSON line to \texttt{vault\_events.jsonl} with action, amount, detached signature hex, success flag, and sign+verify latency in microseconds.
+
+\subsection{LaTeX table generation}
+\texttt{scripts/generate\_latex\_tables.py} regenerates \texttt{paper/journal/tables/*.tex} from CSVs to prevent transcription errors between results and manuscript.
+
+\subsection{Reproducibility checklist}
+\begin{enumerate}
+    \item Install Rust toolchain, Python~3, and matplotlib.
+    \item Run \texttt{.\textbackslash scripts\textbackslash run\_all.ps1} from repository root.
+    \item Run \texttt{python scripts/generate\_latex\_tables.py}.
+    \item Build PDFs via \texttt{.\textbackslash scripts\textbackslash build\_paper.ps1}.
+    \item Compare all reported means with \texttt{latency\_aggregate.csv} and \texttt{throughput\_aggregate.csv}.
+\end{enumerate}

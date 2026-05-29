@@ -1,0 +1,9 @@
+{
+  "w_base": 5000.0,
+  "max_cu_per_tx": 1400000.0,
+  "t_cpu_calibrated": 0.198784980892326,
+  "alpha": 50000,
+  "beta": 0.0,
+  "gamma": 0.0,
+  "t_gpu_server_projection": 0.35
+}

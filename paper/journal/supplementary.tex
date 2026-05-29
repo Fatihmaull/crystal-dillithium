@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\graphicspath{{../../paper/figures/}}
+
+\title{Supplementary Material:\\
+Sealevel-Inspired Dilithium Verification Study}
+\author{Uriawan et al.}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Artifact reproduction}
+\begin{enumerate}
+\item Clone repository; run \texttt{.\textbackslash scripts\textbackslash run\_all.ps1} (Windows: Rust, Python~3, matplotlib).
+\item Run \texttt{python scripts/generate\_latex\_tables.py}.
+\item Inspect \texttt{experiments/results/}: aggregates, \texttt{statistical\_tests.json}, sensitivity and ablation CSVs, \texttt{vault\_events.jsonl}.
+\item Build PDFs: \texttt{.\textbackslash scripts\textbackslash build\_paper.ps1}.
+\end{enumerate}
+
+\section{Full throughput matrix}
+\input{tables/throughput_full}
+
+\section{Fragmentation sensitivity grid}
+\input{tables/fragmentation_sensitivity}
+
+\section{Scheduler ablation (complete)}
+\input{tables/scheduler_ablation}
+
+\section{Scheduler metadata}
+The file \texttt{experiments/results/scheduler\_meta.json} records $W_{base}$, max CU per transaction, calibrated $T_{cpu}$, selected $(\alpha,\beta,\gamma)$, and literature $T_{gpu}$ projection (0.35, not measured on our laptop).
+
+\section{Heatmap figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{throughput_heatmap.pdf}
+\caption{Relative TPS index heatmap (threads $\times$ batch).}
+\end{figure}
+
+\section{Zenodo release checklist}
+Tag \texttt{v1.0-artifact} with \texttt{Cargo.lock}, all CSV/JSON under \texttt{experiments/results/}, figure PDFs, and scripts. Upload to Zenodo and replace \texttt{zenodo\_placeholder} in the main paper Data Availability statement.
+
+\end{document}

@@ -1,0 +1,24 @@
+% Solana TPU / SigVerify pipeline (conceptual, for journal inclusion)
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.2cm,
+  box/.style={draw, rounded corners, minimum width=2.4cm, minimum height=0.75cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (net) {Network\\(QUIC / Turbine)};
+\node[box, right=of net] (tpu) {TPU ingress};
+\node[box, right=of tpu] (sig) {SigVerify\\batch};
+\node[box, right=of sig] (bank) {Banking};
+\node[box, right=of bank] (sea) {Sealevel\\runtime};
+\draw[arr] (net) -- (tpu);
+\draw[arr] (tpu) -- (sig);
+\draw[arr] (sig) -- (bank);
+\draw[arr] (bank) -- (sea);
+\node[below=0.35cm of tpu, font=\footnotesize] {PQC fragments\\(this work)};
+\node[below=0.35cm of sig, font=\footnotesize] {Ed25519 today;\\Dilithium target};
+\node[below=0.35cm of sea, font=\footnotesize] {$W_{total}$ CU\\scheduling};
+\end{tikzpicture}
+\caption{Solana validator pipeline with integration points for post-quantum signatures (architectural mapping; not a forked mainnet measurement).}
+\label{fig:solana-arch}
+\end{figure}

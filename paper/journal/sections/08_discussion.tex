@@ -1,0 +1,25 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Threats to validity}
+\textbf{Construct validity.} Our Rayon thread pool approximates Sealevel-style parallel verification but does not execute Solana's SigVerify binary, banking, or PoH pacing~\cite{liao2025solana_conflicts}. Metrics are verifications per second and relative indices, not claimed mainnet TPS.
+
+\textbf{Internal validity.} Three runs reduce single-session noise but share one physical machine. Thermal throttling and background OS activity were not controlled beyond standard desktop conditions; multi-day replication is logged in \texttt{docs/EXPERIMENT\_LOG.md}.
+
+\textbf{External validity.} An i7-8550U with AVX2 is representative of client-class nodes, not datacenter validators. Literature AVX-512/GPU results~\cite{zheng2023optimized,nguyen2025gpu_dilithium} suggest materially higher ceilings on server hardware (Table~\ref{tab:server-projection}); integrating those kernels into SigVerify is engineering work outside our measured scope.
+
+\textbf{Conclusion validity.} All quantitative claims map to CSV/JSON artifacts. We avoid reporting third-party speedup percentages as our own measurements.
+
+\subsection{Comparison to prior acceleration studies}
+Published vectorized Dilithium implementations demonstrate that lattice verify need not be intrinsically ``unusable'' on modern CPUs when wide SIMD or GPUs are available~\cite{zheng2023optimized,chung2023gpuavx512,nguyen2025gpu_dilithium}. Our $17.5 \pm 3.4\%$ relative index at 8$\times$64 is therefore a \textbf{conservative lower bound} for migration planning on laptop-class AVX2 stacks, not a fundamental impossibility result for Solana-scale systems.
+
+\subsection{Network engineering implications}
+Success above 97\% at 1\% loss supports cautious rollout of fragmented ingress for large signatures, especially if combined with erasure coding across Turbine hops~\cite{gharavi2023pqc_tls}. At 5\% loss, complementary redundancy is required for RWA-grade availability. Our independent-loss model is deliberately pessimistic; correlated loss would further reduce success unless mitigated.
+
+\subsection{CU metering and scheduling}
+Mapping verify cost into $W_{total}$ provides a simple admission controller for experiments and forked validators. Production Solana CU tables for Ed25519 are documented in protocol references~\cite{solana_compute_budget}; scaling by measured $T_{cpu}$ yields defensible \emph{estimates} for Dilithium-heavy transactions without implying we measured on-chain CU consumption.
+
+\subsection{RWA and custody implications}
+Off-chain vaults decouple custody migration from consensus upgrades~\cite{alwesabi2025hyperledger,kumar2025pq_framework}. Dilithium3-signed deposit and withdraw messages with JSONL auditing support compliance workflows (who signed what, when) before anchoring commitments on-chain. This does not replace multisig governance or HSM policies but shows control-plane feasibility.
+
+\subsection{Future work}
+Integrating verified signatures into the Solana SigVerify pipeline; mapping $W_{total}$ into a forked validator scheduler; measuring AVX-512/CUDA kernels on server hardware; studying interaction with Proof-of-History tick boundaries to bound verification latency inflation; Zenodo DOI for artifact \texttt{v1.0-artifact}; and harmonizing conference (IEEE) and journal versions with identical aggregate statistics.

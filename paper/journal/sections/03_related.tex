@@ -1,0 +1,43 @@
+\section{Related Work}\label{sec:related}
+
+We organize prior work into three clusters aligned with our framework: (i)~PQC adoption on high-concurrency blockchains, (ii)~hardware acceleration for lattice signatures, and (iii)~network, scheduling, and Solana-specific empirics.
+
+\subsection{PQC and high-concurrency blockchains}
+Surveys emphasize heterogeneous constraints: IoT-centric ledgers face tight CPU and RAM budgets, while high-TPS chains require batching, pipelining, and hardware acceleration~\cite{abdelkhalek2024pqblockchain,gollamand2025earthsci,duarte2023pq_blockchain}. Earth-science and security reviews highlight that blockchain migration is as much an \textbf{operations} problem as a cryptographic one~\cite{gollamand2025earthsci}.
+
+Permissioned integrations demonstrate Dilithium in Hyperledger-style stacks~\cite{alwesabi2025hyperledger,sharma2023icbc_dilithium}, while decentralized designs explore high-throughput PQC overlays~\cite{wu2025pq_fota} and unified quantum-secure frameworks~\cite{kumar2025pq_framework}. Comparative signature studies show Dilithium verification can approach ECDSA-class latency in \emph{isolation}, but wire-format expansion hurts propagation and mempools~\cite{garcia2023pqecdsa}. Simulation and testbed papers model end-to-end latency when replacing ECDSA~\cite{kim2023pq_simulation,lee2024pq_testbed}, yet rarely publish a full \textbf{threads $\times$ batch} matrix for Ed25519 vs.\ Dilithium under a Rayon-style pool analogous to Sealevel.
+
+\textbf{Gap.} Our work contributes open micro-benchmarks with three-run aggregates, formal tests, and explicit separation between client-class measurements and server-class projections.
+
+\subsection{Hardware acceleration for lattice signatures}
+Measured vectorized Dilithium on x86 (AVX2/AVX-512) and ARM NEON reduces cycle counts substantially~\cite{zheng2023optimized,kim2023armv8dilithium,zhang2023arxiv_dilithium_avx,aghapour2021tches_cortex,aghapour2025puf_dilithium}. FPGA and ASIC lines target polynomial multiplication and NTT throughput~\cite{mao2023trets_codesign,liu2023dac_bpntt,wang2022tetc_fpga_poly}. GPU literature offloads NTT bottlenecks~\cite{lee2023gpu_ntt,chung2023gpuavx512,nguyen2025gpu_dilithium,xiao2023crypto_hardware}.
+
+These results are indispensable for \textbf{deployment roadmaps} but are frequently misread as universal speedups. Our laptop study uses stock \texttt{pqcrypto-dilithium} on AVX2 without AVX-512 or CUDA; we cite acceleration papers only for contextual projection (Table~\ref{tab:server-projection}), never as our measured setup.
+
+\subsection{Network, scheduling, and Solana empirics}
+PQC-TLS and datagram-size studies explain why post-quantum handshakes stress MTU and middleboxes~\cite{gharavi2023pqc_tls}. Fragmentation/reassembly methods for oversized payloads appear in recent workshop literature~\cite{petrov2026fragmentation}; we adopt independent-loss simulation as a conservative TPU-buffer model and extend it with MTU/header/retransmission sweeps.
+
+Scheduling and sharding work informs weighted admission control~\cite{chen2025disc_scheduling,singh2024dpos_sharding,kim2023runtime_pq,zhou2023pq_parallel}. Empirical Solana studies document contention and parallel execution behavior~\cite{liao2025solana_conflicts}, motivating SigVerify-aware planning. Resource-constrained PQC baselines on IoT nodes~\cite{gollamand2023ccs_pqc_iot} bracket embedded validators but do not replace server-class analysis.
+
+\begin{table}[htbp]
+\centering
+\caption{State-of-the-art comparison across evaluation dimensions.}
+\label{tab:sota-journal}
+\footnotesize
+\begin{tabular}{p{2.8cm}ccccc}
+\toprule
+\textbf{Representative work} & \textbf{PQC chain} & \textbf{HW} & \textbf{Net} & \textbf{CU} & \textbf{Solana} \\
+\midrule
+COMST survey~\cite{abdelkhalek2024pqblockchain} & $\checkmark$ & $\circ$ & $\circ$ & $\circ$ & -- \\
+Hyperledger Dilithium~\cite{alwesabi2025hyperledger} & $\checkmark$ & $\circ$ & $\circ$ & $\circ$ & -- \\
+PQC-FOTA~\cite{wu2025pq_fota} & $\checkmark$ & $\checkmark$ & $\circ$ & $\circ$ & -- \\
+AVX/GPU Dilithium~\cite{zheng2023optimized,nguyen2025gpu_dilithium} & -- & $\checkmark$ & -- & -- & -- \\
+Fragmentation~\cite{petrov2026fragmentation} & $\circ$ & -- & $\checkmark$ & -- & -- \\
+Solana conflicts~\cite{liao2025solana_conflicts} & -- & -- & $\circ$ & $\circ$ & $\checkmark$ \\
+\textbf{This paper} & $\checkmark$ & $\circ^{\dagger}$ & $\checkmark$ & $\checkmark$ & $\circ^{\ddagger}$ \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\dagger$Literature projection; $^\ddagger$Sealevel-inspired harness, not mainnet.} \\
+\end{tabular}
+\end{table}
+
+\input{tables/server_projection.tex}

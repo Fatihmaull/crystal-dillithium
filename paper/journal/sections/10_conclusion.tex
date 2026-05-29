@@ -1,0 +1,14 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We presented an integrated, reproducible evaluation of CRYSTALS-Dilithium3 verification in a Sealevel-\emph{inspired} setting with explicit Solana architectural mapping. Across three benchmark runs on a client-class Intel i7-8550U, Dilithium3 median verification latency was $281.7 \pm 26.9\,\mu$s vs.\ $51.6 \pm 3.5\,\mu$s for Ed25519 (${\approx}5.5\times$), with formal tests indicating a large effect ($d \approx 1.10$). Parallel throughput at eight threads and batch 64 yielded a $17.5 \pm 3.4\%$ relative index. Fragmentation to 1280-byte MTU required three datagrams per signature with 97.3\% reassembly at 1\% packet loss. A calibrated $W_{total}$ model avoided CU stalls below 64 concurrent verifications on a 1.4M cap, and an off-chain vault demonstrated Dilithium3-signed custody flows with negative testing.
+
+These results bound post-quantum migration cost on accessible hardware while separating measured findings from server-class acceleration in the literature. Future work targets SigVerify integration, validator-grade measurements, and artifact release with a citable DOI.
+
+\section*{Data Availability}
+Source code, CSV outputs, and build scripts are available in the project repository. Assign the Zenodo DOI \cite{zenodo_placeholder} upon release \texttt{v1.0-artifact}.
+
+\section*{Declaration of competing interest}
+The authors declare no competing interests.
+
+\section*{Acknowledgments}
+Supported in part by the Informatics Department, UIN Sunan Gunung Djati Bandung.

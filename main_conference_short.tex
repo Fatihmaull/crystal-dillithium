@@ -1,0 +1,291 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{float}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{multirow}
+\graphicspath{{paper/figures/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\makeatletter
+\newcommand{\linebreakand}{%
+    \end{@IEEEauthorhalign}
+    \hfill\mbox{}\par
+    \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{CRYSTALS-Dilithium: Optimizing Digital Signature Verification Performance on Solana's Sealevel Runtime to Counter Quantum Computing Threats}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Wisnu Uriawan}
+\IEEEauthorblockA{\textit{Informatics Department}\\
+\textit{UIN Sunan Gunung Djati Bandung}\\
+Jawa Barat, Indonesia\\
+wisnu\_u@uinsgd.ac.id}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Muhammad Fatih Maulana}
+\IEEEauthorblockA{\textit{Informatics Department}\\
+\textit{UIN Sunan Gunung Djati Bandung}\\
+Jawa Barat, Indonesia\\
+fatihmaulanamail@gmail.com}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Muhammad Fauzan Ashshidiq}
+\IEEEauthorblockA{\textit{Informatics Department}\\
+\textit{UIN Sunan Gunung Djati Bandung}\\
+Jawa Barat, Indonesia\\
+muhzeen07@gmail.com}
+\linebreakand
+\IEEEauthorblockN{4\textsuperscript{th} Muhammad Nur Daffa Naufal Putra}
+\IEEEauthorblockA{\textit{Informatics Department}\\
+\textit{UIN Sunan Gunung Djati Bandung}\\
+Jawa Barat, Indonesia\\
+daffanaufal0606@gmail.com}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Muhammad Fakhruddin Al Farrosy}
+\IEEEauthorblockA{\textit{Informatics Department}\\
+\textit{UIN Sunan Gunung Djati Bandung}\\
+Jawa Barat, Indonesia\\
+fakhrulcoeg1@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+High-throughput blockchains such as Solana depend on extremely fast Ed25519 verification inside the Sealevel runtime, yet Shor's algorithm threatens long-lived ECC keys once fault-tolerant quantum computers arrive. CRYSTALS-Dilithium (ML-DSA, security level 3) is a leading post-quantum replacement, but its larger signatures and heavier lattice arithmetic challenge Solana's 1280-byte datagram constraints and compute-unit (CU) metering. We restart this investigation with reproducible measurements on a client-class Intel Core i7-8550U platform (AVX2, no CUDA) rather than placeholder server figures. Single-signature verification latency rises from a median of $51.6 \pm 3.5\,\mu$s (Ed25519) to $281.7 \pm 26.9\,\mu$s (Dilithium3) over three runs, a ${\approx}5.5\times$ gap (bootstrap mean CI: 69.7--75.3\,$\mu$s vs.\ 380.3--394.9\,$\mu$s). Under an eight-thread Sealevel-inspired batch workload (64 signatures per batch), mean throughput is $48{,}621$ vs.\ $8{,}555$ verifications per second, yielding a relative throughput index of $17.5 \pm 3.4\%$. A discrete-event fragmentation simulator reports 3 fragments per transaction for 3309-byte signatures and 97.3\% reassembly success at 1\% packet loss (85.4\% at 5\% loss). A CU-aware $W_{total}$ scheduler calibrated from measured $T_{cpu}$ avoids per-transaction stalls up to 64 concurrent verifications on a 1.4M CU cap. We further provide an off-chain Quantum-Resistant Vault prototype and a server-class optimization blueprint (AVX-512, GPU-NTT) evaluated separately from our primary platform.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Post-quantum cryptography, CRYSTALS-Dilithium, Solana, Sealevel, Ed25519, signature verification, compute units
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:introduction}
+
+Quantum computers capable of running Shor's algorithm threaten public-key schemes based on discrete logarithms and factoring, including the elliptic-curve cryptography (ECC) that secures today's blockchains~\cite{abdelkhalek2024pqblockchain}. Solana authenticates transactions with Ed25519 and verifies signatures in parallel through the Sealevel runtime and SigVerify stage, achieving industry-leading throughput on classical hardware. As ecosystems move toward real-world asset (RWA) custody and multi-decade finality, migrating high-performance chains to post-quantum cryptography (PQC) is an engineering requirement rather than a distant research topic~\cite{duarte2023pq_blockchain}.
+
+Among NIST-standardized algorithms, CRYSTALS-Dilithium (now ML-DSA in FIPS~204) is the default choice for general-purpose signatures, balancing security, key sizes, and software performance~\cite{nist_fips2042024}. Integration into Solana nonetheless collides with two structural bottlenecks:
+\begin{enumerate}
+    \item \textbf{Network MTU}: Turbine/QUIC transports commonly use 1280-byte datagram payloads, while Dilithium3 detached signatures measured in our harness occupy 3309 bytes.
+    \item \textbf{Compute units}: Each transaction consumes a bounded CU budget; lattice verification is orders of magnitude heavier than Ed25519~\cite{garcia2023pqecdsa,solana_compute_budget}.
+\end{enumerate}
+
+Prior work optimizes Dilithium with AVX-512, ARM NEON, or GPUs~\cite{zheng2023optimized,kim2023armv8dilithium,lee2023gpu_ntt,chung2023gpuavx512}, and models PQC blockchains under load~\cite{kim2023pq_simulation,lee2024pq_testbed}. Few studies, however, quantify Sealevel-style parallel verification together with network fragmentation on reproducible artifacts.
+
+\textbf{Contributions.} (1)~Empirical Ed25519 vs.\ Dilithium3 characterization on a documented client-class platform with open CSV outputs. (2)~Fragmentation and TPU reassembly simulation tied to measured signature sizes. (3)~$W_{total}$ scheduling simulation calibrated from real throughput factors. (4)~Off-chain Quantum-Resistant Vault prototype. (5)~Server-class co-design blueprint (AVX-512 + CUDA NTT) presented as deployment guidance, distinct from our measured platform.
+
+Section~\ref{sec:preliminaries} introduces mathematical and runtime preliminaries. Section~\ref{sec:related-work} reviews related work. Section~\ref{sec:methodology} details methods. Section~\ref{sec:result} reports results. Section~\ref{sec:conclusion} concludes.
+
+\section{Preliminaries}\label{sec:preliminaries}
+
+\subsection{Quantum Threat to Ed25519}
+Ed25519 security reduces to the hardness of the Curve25519 discrete logarithm. Shor's algorithm solves this in polynomial time on a sufficiently large quantum computer, exposing both long-term signing keys and retrospective breaks of historical transactions if classical signatures are archived on-chain.
+
+\subsection{CRYSTALS-Dilithium and NTT}
+Dilithium operates over the polynomial ring $R_q = \mathbb{Z}_q[X]/(X^n+1)$ with $n=256$ and $q = 8{,}380{,}417$ for ML-DSA-65 (historically Dilithium3). Signing and verification manipulate vectors of polynomials; Number Theoretic Transforms (NTT) accelerate convolution-style products by mapping polynomials to the evaluation domain. The forward NTT of a polynomial $a \in R_q$ is
+\begin{equation}
+\hat{a}_i = \sum_{j=0}^{n-1} a_j \omega^{ij} \bmod q,\quad i=0,\ldots,n-1,
+\end{equation}
+where $\omega$ is a primitive $2n$-th root of unity modulo $q$. Inverse NTT transforms products back to the time domain. Verification recomputes linear relations using expanded matrix $\mathbf{A}$, challenge $c$, and responses $(\mathbf{z}, h)$ under rejection bounds; the dominant cost is NTT-heavy polynomial arithmetic~\cite{nist_fips2042024,zheng2023optimized}.
+
+\subsection{Solana Sealevel, TPU, and Compute Units}
+Sealevel executes non-conflicting transactions in parallel across CPU cores. Incoming packets reach the Transaction Processing Unit (TPU), pass through SigVerify (batch signature checking), then banking and execution. Each transaction declares a compute budget capped by protocol limits (default maximum 1.4M CU per transaction in current documentation~\cite{solana_compute_budget}). SigVerify throughput therefore bounds how many PQC signatures a validator can admit per block.
+
+\section{Related Work}\label{sec:related-work}
+
+\subsection{PQC in high-throughput blockchains}
+Surveys and integrative work highlight heterogeneous migration paths~\cite{abdelkhalek2024pqblockchain,gollamand2025earthsci,duarte2023pq_blockchain}. Dilithium integrations on permissioned and decentralized systems~\cite{alwesabi2025hyperledger,sharma2023icbc_dilithium,wu2025pq_fota,kumar2025pq_framework} and comparative signature studies~\cite{garcia2023pqecdsa} show verification can be optimized in isolation while wire-format expansion remains costly.
+
+\subsection{Hardware and parallel acceleration}
+Vectorized Dilithium on x86/ARM~\cite{zheng2023optimized,kim2023armv8dilithium,zhang2023arxiv_dilithium_avx,aghapour2021tches_cortex} and FPGA/GPU NTT~\cite{lee2023gpu_ntt,chung2023gpuavx512,nguyen2025gpu_dilithium,mao2023trets_codesign,liu2023dac_bpntt} target server-class hardware---cited here for projection, not as our laptop measurements. Runtime tuning for concurrent verification aligns with Sealevel~\cite{zhou2023pq_parallel,kim2023runtime_pq,liao2025solana_conflicts}.
+
+\subsection{Network, scheduling, and simulation}
+PQC packet-size and TLS studies~\cite{gharavi2023pqc_tls} and fragmentation methods~\cite{petrov2026fragmentation} motivate our TPU model; scheduling and sharding work~\cite{chen2025disc_scheduling,singh2024dpos_sharding} relates to $W_{total}$. Testbeds~\cite{kim2023pq_simulation,lee2024pq_testbed} complement our open three-run harness with fragmentation and CU-aware scheduling.
+
+\begin{table}[htbp]
+\centering
+\caption{State-of-the-art positioning (Sealevel-focused gap).}
+\label{tab:sota}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Work} & \textbf{Parallel} & \textbf{Network} & \textbf{Solana CU} \\
+\midrule
+General PQC surveys~\cite{abdelkhalek2024pqblockchain} & $\circ$ & $\circ$ & $\circ$ \\
+HW acceleration~\cite{zheng2023optimized,chung2023gpuavx512} & $\checkmark$ & -- & -- \\
+Blockchain sims~\cite{kim2023pq_simulation,lee2024pq_testbed} & $\checkmark$ & $\circ$ & $\circ$ \\
+\textbf{This paper} & \textbf{$\checkmark$} & \textbf{$\checkmark$} & \textbf{$\checkmark$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}\label{sec:methodology}
+
+\subsection{Evaluation Philosophy}
+We separate \emph{measured} artifacts (client-class laptop, Rust/Python harnesses) from \emph{projected} server optimizations (AVX-512, CUDA) documented as architectural recommendations. All CSV results are produced by \texttt{scripts/run\_all.ps1} (see \texttt{docs/EXPERIMENT\_LOG.md}).
+
+\subsection{Cryptographic Micro-Benchmark}
+We implement a Rust harness (\texttt{experiments/bench}) using \texttt{ed25519-dalek} and \texttt{pqcrypto-dilithium} (dilithium3). For each scheme we generate deterministic fixtures (seed $0\times$50474321534F4C41), warm up 1000 verifications, then record 10,000 single-verify samples and batch throughputs for batch sizes $\{1,8,32,64,128\}$ and thread counts $\{1,2,4,8\}$ via Rayon thread pools.
+
+\subsection{Fragmented Transaction Layer}
+Let $S$ be the signed payload size (3309 bytes in our measurement). With MTU 1280 and header $H=48$ bytes, fragment payload capacity is $P = \text{MTU} - H$. The fragment count is $k = \lceil S / P \rceil$. Algorithm~\ref{alg:frag} summarizes ingress; Algorithm~\ref{alg:reassemble} models the TPU buffer.
+
+\begin{algorithm}[H]
+\caption{Ingress Fragmentation}
+\label{alg:frag}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} transaction body $B$, id $\mathit{tx\_id}$
+\STATE $P \leftarrow 1280 - H$; $k \leftarrow \lceil |B|/P \rceil$
+\FOR{$i = 0$ \TO $k-1$}
+    \STATE emit packet $(\mathit{tx\_id}, i, k, B[iP:(i+1)P])$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{TPU Non-blocking Reassembly}
+\label{alg:reassemble}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} fragment $(\mathit{tx\_id}, i, k, chunk)$
+\STATE insert into buffer $B[\mathit{tx\_id}]$
+\IF{$|B[\mathit{tx\_id}]| = k$ and indices complete}
+    \STATE reconstruct $B$; forward to SigVerify
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+We implement a discrete-event simulator (\texttt{experiments/network/fragment\_sim.py}) with independent packet loss rates $\{0,1,5,10\}\%$ over 10,000 trials.
+
+\subsection{Dynamic Weight Scheduling}
+Solana meters work with compute units. We model total weight per PQC verification as
+\begin{equation}
+W_{total} = W_{base} + \alpha T_{cpu} + \beta T_{gpu} + \gamma (T_{cpu} T_{gpu}),
+\label{eq:weight}
+\end{equation}
+where $T_{cpu}\in(0,1]$ is the ratio of Dilithium to Ed25519 batch throughput at the reference configuration (8 threads, batch 64), $T_{gpu}=0$ on our platform, and $\alpha,\beta,\gamma$ are chosen via grid search to minimize CU stalls below the 1.4M cap~\cite{solana_compute_budget}. Complexity of weight evaluation is $O(1)$ per transaction; SigVerify batch verification dominates at $O(n \cdot n \log n)$ NTT work per signature in lattice dimension $n$.
+
+\subsection{Server-Class Blueprint (Not Measured Here)}
+For validator-grade hardware we document (but do not execute on our laptop) AVX-512 Montgomery/Barrett kernels and CUDA radix-2 NTT pipelines following~\cite{zheng2023optimized,lee2023gpu_ntt,chung2023gpuavx512}, including twiddle-factor precomputation as in prior designs.
+
+\subsection{Quantum-Resistant Vault Prototype}
+The \texttt{pqc-vault} binary stores Dilithium3 keys, balance commitments (SHA-256), and signed deposit messages off-chain (\texttt{experiments/results/vault\_state.json}), demonstrating RWA-style custody flows without claiming on-chain Solana deployment within this study.
+
+\section{Results and Discussion}\label{sec:result}
+
+\subsection{Experimental Setup}
+Table~\ref{tab:platform} lists the measured platform. This is a \textbf{client-class} machine (Intel Core i7-8550U, 20~GB RAM, Windows 10) with AVX2 only---distinct from server validators with AVX-512 and discrete GPUs.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured evaluation platform.}
+\label{tab:platform}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+CPU & Intel Core i7-8550U (8 threads) \\
+RAM & 20 GB \\
+GPU & AMD Radeon R7 M440 (not used) \\
+Libraries & ed25519-dalek, pqcrypto-dilithium3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Single-Signature Latency}
+Table~\ref{tab:latency} summarizes micro-benchmarks. Dilithium3 verification is $5.3\times$ slower at the median; bootstrap 95\% confidence intervals are disjoint.
+
+\begin{table}[htbp]
+\centering
+\caption{Single verification latency (10,000 samples).}
+\label{tab:latency}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Scheme} & \textbf{Mean} & \textbf{Median} & \textbf{P95} & \textbf{CI95} \\
+ & (\textbf{$\mu$s}) & (\textbf{$\mu$s}) & (\textbf{$\mu$s}) & (\textbf{$\mu$s}) \\
+\midrule
+Ed25519 & $65.5 \pm 9.6$ & $51.6 \pm 3.5$ & $98.0 \pm 11.4$ & 69.7--75.3 \\
+Dilithium3 & $365.5 \pm 66.5$ & $281.7 \pm 26.9$ & $578.2 \pm 60.6$ & 380.3--394.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:latency} shows the latency distribution. Signature sizes were 64 bytes (Ed25519) versus 3309 bytes (Dilithium3).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{latency_hist.pdf}
+\caption{Single-signature verification latency density.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Parallel Throughput and Relative TPS Index}
+Fig.~\ref{fig:tps} plots the relative throughput index (Dilithium3 verifications per second divided by Ed25519 at the same thread/batch configuration, expressed as a percentage). At eight threads and batch size 64 (three-run mean), Ed25519 reached $48{,}621$ vps while Dilithium3 reached $8{,}555$ vps ($17.5 \pm 3.4\%$ index). Parallelism improves absolute throughput for both schemes but does not close the gap entirely on this CPU.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{tps_vs_concurrency.pdf}
+\caption{Relative throughput index vs.\ worker threads (batch=64).}
+\label{fig:tps}
+\end{figure}
+
+\subsection{Fragmentation and Reassembly}
+With 3309-byte signatures, fragmentation yields exactly three datagrams per transaction. Simulation results:
+
+\begin{itemize}
+    \item 0\% loss: 100.0\% reconstruction success; modeled gossip latency penalty 16\%.
+    \item 1\% loss: 97.3\% success.
+    \item 5\% loss: 85.4\% success.
+    \item 10\% loss: 73.3\% success.
+\end{itemize}
+
+Fig.~\ref{fig:frag} visualizes sensitivity to loss. Independent loss per fragment explains the steep decline at 5\% loss ($0.95^3 \approx 85.7\%$ theoretical baseline for three fragments).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fragment_success.pdf}
+\caption{Reconstruction success vs.\ packet loss (10,000 trials per point).}
+\label{fig:frag}
+\end{figure}
+
+\subsection{Scheduler Simulation}
+Calibrated parameters: $W_{base}=5000$, $\alpha=50{,}000$, $\beta=\gamma=0$, $T_{cpu}=0.196$. Aggregate CU stays below the 1.4M cap for up to 64 concurrent PQC verifications; at 128 concurrency the model reaches 100\% utilization and triggers stalls (Fig.~\ref{fig:sched}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{scheduler_cu.pdf}
+\caption{Aggregate CU utilization under $W_{total}$ scheduling.}
+\label{fig:sched}
+\end{figure}
+
+\subsection{Vault Prototype}
+The off-chain vault initialized a Dilithium3 keypair (vault id \texttt{d0982cd213b59cbd}) and accepted a deposit of 1000 arbitrary units with a verified detached signature (\texttt{success: true} in JSON event log). This validates the control-plane workflow for high-value vaults pending on-chain integration.
+
+\subsection{Discussion}
+\textbf{Validity.} Results characterize a Sealevel-\emph{inspired} workload rather than a live validator binary. Absolute Solana mainnet TPS is not claimed; we report verifications per second and relative indices.
+
+\textbf{Server projection.} Literature suggests AVX-512 and GPU NTT can recover substantial throughput~\cite{zheng2023optimized,chung2023gpuavx512}. Replicating those optimizations on validator hardware is future integration work.
+
+\textbf{Network engineering.} Fragmentation success above 97\% at 1\% loss motivates forward-error correction or retransmission policies in the TPU buffer; at 5\% loss, complementary redundancy is required for production RWA flows.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We restarted a Solana-oriented Dilithium study with reproducible evidence on accessible hardware. Dilithium3 verification on an Intel i7-8550U is roughly $5.5\times$ slower than Ed25519 at the median (three-run aggregate), and parallel batching recovers about $17.5\%$ of Ed25519 throughput at eight threads. Measured 3309-byte signatures require three 1280-byte fragments, with reassembly success of 97.3\% under 1\% packet loss. A calibrated $W_{total}$ model postpones CU exhaustion until high concurrency, and an off-chain vault prototype demonstrates custody flows.
+
+Future work includes integrating verified signatures into the Solana SigVerify pipeline, mapping $W_{total}$ into the scheduler of a forked validator, evaluating AVX-512/CUDA kernels on server hardware, and studying how Dilithium verification batches align with Proof-of-History tick boundaries for minimal latency inflation.
+
+\section*{Acknowledgment}
+The authors thank the Informatics Department, UIN Sunan Gunung Djati Bandung, for partial support of this research.
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

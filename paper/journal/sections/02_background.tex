@@ -1,0 +1,48 @@
+\section{Background and Threat Model}\label{sec:background}
+
+\subsection{Quantum threat timeline and Ed25519 exposure}
+Ed25519 security reduces to the hardness of the Curve25519 discrete logarithm. Shor's algorithm solves this in polynomial time on a sufficiently large quantum computer, exposing long-lived signing keys and enabling retrospective verification breaks for archived classical signatures~\cite{sharma2023scientificreports,gollamand2025earthsci}. National programs standardizing ML-DSA reflect an industry consensus that migration planning should begin before cryptographically relevant devices exist~\cite{nist_fips2042024}.
+
+For Solana-class validators, the threat is not only key compromise but \textbf{throughput collapse}: if post-quantum verification is orders of magnitude slower without hardware support, SigVerify becomes the system bottleneck even when asymptotic security improves.
+
+\subsection{Adversary model and validator assumptions}
+We consider:
+\begin{itemize}
+    \item \textbf{Passive network adversary:} observes gossip/TPU traffic including fragment metadata.
+    \item \textbf{Active network adversary:} drops or delays fragments prior to SigVerify reassembly (modeled by independent loss per fragment as a worst case).
+    \item \textbf{Quantum adversary (long-term):} forges Ed25519 signatures; motivates Dilithium3 for new transactions and off-chain custody keys.
+\end{itemize}
+We do \emph{not} model breaks of SHA-256 commitments in the vault prototype; hash functions are treated as classical-secure at our security level. Validators are assumed to run stock parallel verification pipelines (SigVerify batching, CU metering) without claiming we modified production Solana binaries.
+
+\subsection{CRYSTALS-Dilithium and NTT}
+Dilithium operates over the polynomial ring $R_q = \mathbb{Z}_q[X]/(X^{256}+1)$ with modulus $q = 8{,}380{,}417$ for ML-DSA-65 (historically Dilithium3). Signing and verification manipulate vectors of polynomials; Number Theoretic Transforms (NTT) accelerate convolution-style products by mapping polynomials to the evaluation domain. The forward NTT of $a \in R_q$ is
+\begin{equation}
+\hat{a}_i = \sum_{j=0}^{n-1} a_j \omega^{ij} \bmod q,\quad i=0,\ldots,n-1,
+\label{eq:ntt}
+\end{equation}
+where $\omega$ is a primitive $2n$-th root of unity modulo $q$. Inverse NTT maps products back to the time domain. Verification recomputes linear relations using expanded matrix $\mathbf{A}$, challenge $c$, and responses $(\mathbf{z}, h)$ under rejection bounds; dominant cost is NTT-heavy polynomial arithmetic~\cite{nist_fips2042024,zheng2023optimized,zhang2023arxiv_dilithium_avx}.
+
+\subsection{Solana pipeline and compute units}
+Sealevel executes non-conflicting transactions in parallel across CPU cores. Incoming packets reach the Transaction Processing Unit (TPU), pass through SigVerify (batch signature checking), then banking and execution. Each transaction declares a compute budget capped by protocol limits (default maximum 1.4M CU per transaction in current documentation~\cite{solana_compute_budget}). SigVerify throughput bounds how many post-quantum signatures a validator can admit per slot.
+
+\input{solana_arch.tex}
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural mapping: measured metrics vs.\ Solana components (traceability, not mainnet TPS).}
+\label{tab:cu-map}
+\begin{tabular}{lll}
+\toprule
+\textbf{Our metric} & \textbf{Solana component} & \textbf{Note} \\
+\midrule
+verifications/s @ 8$\times$64 & SigVerify batch & Sealevel-inspired harness \\
+3309-byte signature & Transaction packet & 3$\times$1280 B fragments \\
+$W_{total}$ aggregate load & Per-tx CU budget & Calibrated from measured $T_{cpu}$ \\
+Vault sign/verify latency & Off-chain custody & Not consensus hot path \\
+Ed25519 CU (docs) & Baseline verify cost & Order-of-magnitude from Solana fee docs \\
+Dilithium CU (est.) & PQC verify cost & Scaled by measured verify ratio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Turbine/QUIC commonly target 1280-byte payloads~\cite{gharavi2023pqc_tls}; larger signatures force fragmentation before Ed25519/Dilithium verification inside SigVerify.

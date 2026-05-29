@@ -1,0 +1,10 @@
+{
+  "mann_whitney_u": 67574.0,
+  "mann_whitney_p_approx": 0.0,
+  "welch_t": 54.9109,
+  "welch_p_approx": 0.0,
+  "cohens_d": 1.0982,
+  "ed25519_n": 5000,
+  "dilithium3_n": 5000,
+  "interpretation": "significant at alpha=0.05"
+}

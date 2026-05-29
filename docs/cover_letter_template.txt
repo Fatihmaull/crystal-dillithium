@@ -1,0 +1,20 @@
+[Date]
+
+Dear Editor,
+
+We submit the manuscript entitled "CRYSTALS-Dilithium Verification on a Sealevel-Inspired Runtime: Empirical Gaps, Network Fragmentation, and CU-Aware Scheduling for Solana-Class Blockchains" for consideration as a research article in [Journal Name].
+
+Novelty. The paper addresses four explicit research questions on post-quantum signature adoption for high-throughput blockchains, combining (1) three-run reproducible micro-benchmarks with formal statistics, (2) MTU fragmentation sensitivity, (3) compute-unit-aware scheduling calibrated from measured throughput, and (4) an off-chain Dilithium3 vault with negative tests—integrated as open artifacts rather than isolated kernel claims.
+
+Relevance. Solana-class systems face both quantum threats and engineering constraints (1280-byte datagrams, SigVerify batching, CU limits). We map our metrics to TPU/SigVerify/Sealevel without claiming unmeasured mainnet TPS or server GPU results as our own experiments.
+
+Reproducibility. All figures trace to CSV/JSON under experiments/results/; scripts/run_all.ps1 regenerates data. A Zenodo release (v1.0-artifact) will provide a citable DOI.
+
+Overlap. A shorter conference-style draft exists internally; this journal version expands related work, statistics, sensitivity studies, and architectural mapping.
+
+Suggested reviewers: [names and emails]
+
+We declare no conflicts of interest. All authors approved the submission.
+
+Sincerely,
+Wisnu Uriawan (on behalf of all authors)

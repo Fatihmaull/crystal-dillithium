@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{$W_{total}$ scheduler ablation (1.4M CU cap).}
+\label{tab:scheduler-ablation}
+\begin{tabular}{lrrrrr}
+\toprule
+Config & $\alpha$ & $\beta$ & $\gamma$ & $T_{gpu}$ & Max conc. \\
+\midrule
+alpha\_only & 50000 & 0 & 0 & 0.0 & 64 \\
+beta\_only & 0 & 10000 & 0 & 0.0 & 128 \\
+gamma\_only & 0 & 0 & 5000 & 0.0 & 128 \\
+full\_client & 50000 & 0 & 0 & 0.0 & 64 \\
+full\_server\_proj & 50000 & 10000 & 5000 & 0.35 & 64 \\
+\bottomrule
+\end{tabular}
+\end{table}

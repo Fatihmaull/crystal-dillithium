@@ -1,0 +1,75 @@
+AUTHOR RESPONSE TO Q1 REVIEWER COMMENTS
+Manuscript: CRYSTALS-Dilithium Verification for Solana-Compatible Migration
+(A Sealevel-Inspired Benchmark and Feasibility Study)
+
+We thank the reviewer for the constructive Q1-level critique. Below we map each concern to concrete revisions in the manuscript and artifact bundle.
+
+---
+1. TITLE vs. IMPLEMENTATION (disparity: "optimizing on Sealevel runtime")
+---
+Response: We agree the prior title overclaimed integration with Solana's Sealevel runtime.
+
+Changes:
+- Retitled to: "CRYSTALS-Dilithium Verification for Solana-Compatible Migration: A Sealevel-Inspired Benchmark and Feasibility Study"
+- Added explicit "Scope and non-claims" paragraph (Introduction): no modification of Solana/Sealevel/SigVerify/TPU/PoH; no mainnet TPS claims
+- Reframed contributions as feasibility characterization and migration planning, not runtime optimization
+- Replaced "Sealevel-inspired batch workload" with "Rayon pool mapped to SigVerify-style batching (not validator code)"
+
+---
+2. HARDWARE (i7-8550U not representative of validators)
+---
+Response: We accept that client-class hardware is not a validator proxy. We now state this as an accessibility baseline for reproducible planning, not as server optimization evidence.
+
+Changes:
+- New subsection "Limitations and Scope" (Section before Conclusion)
+- External validity discussion strengthened: indices are conservative AVX2 planning figures
+- Novelty reframed: open multi-run matrix + bounds + offline CU sensitivity for migration planning
+- Server AVX-512/GPU content remains literature-only projection
+
+---
+3. NETWORK MODEL (independent Bernoulli loss may overestimate success)
+---
+Response: We agree independent loss can be optimistic when Turbine/gossip loss is correlated.
+
+Changes:
+- Implemented common-cause and burst correlated loss models in fragment_sim.py
+- New CSV: experiments/results/fragmentation_correlated.csv
+- New Table (fragmentation bounds): independent vs. common-cause vs. burst at 0/1/5/10% loss
+- Updated Fig. fragment_success.pdf with bound curves
+- Corrected text: independent = optimistic upper bound; common-cause = conservative lower bound
+- H3 updated: >95% at 1% loss under both independent (97.31%) and common-cause (96.0%) models
+
+---
+4. W_total ABSTRACTION (not integrated with TPU/PoH)
+---
+Response: We agree $W_{total}$ was presented too close to live scheduling.
+
+Changes:
+- Renamed subsection to "Analytical CU Admission Model (Not On-Chain)"
+- Explicit "Not modeled" list: TPU queueing, PoH tick alignment, banking conflicts, on-chain Dilithium CU
+- Results reframed as offline stall-threshold sensitivity, not consensus proof
+- RQ3 reworded to analytical feasibility question
+- Algorithm caption: "Offline W_total Grid Search"
+
+---
+5. EDITORIAL / TYPOGRAPHY (pqcrypto-dilit truncation, broken tables)
+---
+Response: The "pqcrypto-dilit" artifact was column hyphenation of \texttt{pqcrypto-dilithium3} in IEEE two-column layout.
+
+Changes:
+- Added microtype and hyphenation control; split long methodology paragraph
+- Replaced inline \texttt{pqcrypto-dilithium} with plain text + \mbox where needed
+- Applied \resizebox{\columnwidth}{!}{...} to wide tables (fragmentation bounds, scheduler ablation)
+- Shortened table headers (Frags, Gossip, Max c.)
+
+---
+ARTIFACTS UPDATED
+- experiments/network/fragment_sim.py (correlated models)
+- scripts/plot_results.py (fragment_loss_bounds.pdf)
+- scripts/generate_latex_tables.py (fragmentation_bounds.tex)
+- main.tex / main.pdf rebuilt via scripts/build_paper.ps1
+
+We believe these revisions align claims with evidence and address the reviewer's validity concerns while preserving the reproducible benchmark contribution.
+
+Sincerely,
+The Authors

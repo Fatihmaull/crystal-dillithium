@@ -1,0 +1,9 @@
+\appendix
+\section{Extended Throughput Data}\label{sec:appendix}
+
+Table~\ref{tab:throughput-appendix} reproduces 8-thread configurations from \texttt{throughput\_batch.csv}. The full $4 \times 5 \times 2$ grid (threads $\times$ batch $\times$ scheme) is in Supplementary Material (Table~\ref{tab:throughput-full}).
+
+\input{tables/throughput_appendix_8t.tex}
+
+\section{Scheduler Grid Search (summary)}
+The simulator searches $\alpha \in \{50{,}000, 100{,}000, 200{,}000, 400{,}000, 800{,}000\}$, $\beta \in \{0, 10{,}000, 50{,}000\}$, $\gamma \in \{0, 5000\}$ with $T_{gpu}{=}0$ to minimize stall count against a 1.4M CU cap. Selected parameters: $W_{base}{=}5000$, $\alpha{=}50{,}000$, $\beta{=}\gamma{=}0$, $T_{cpu}{\approx}0.199$. Metadata is stored in \texttt{scheduler\_meta.json}.

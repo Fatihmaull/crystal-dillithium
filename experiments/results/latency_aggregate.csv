@@ -1,0 +1,3 @@
+scheme,mean_us_avg,mean_us_std,median_us_avg,median_us_std,p95_us_avg,p95_us_std,n_runs
+Ed25519,65.487,9.589,51.567,3.456,98.0,11.358,3
+Dilithium3,365.468,66.455,281.733,26.949,578.233,60.578,3

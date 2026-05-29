@@ -1,0 +1,10 @@
+{
+  "cpu_note": "Intel Core i7-8550U (client-class, AVX2)",
+  "os": "windows",
+  "seed": 5784666064754686316,
+  "warmup_iter": 1000,
+  "measure_iter": 10000,
+  "ed25519_signature_bytes": 64,
+  "dilithium3_signature_bytes": 3309,
+  "dilithium3_public_key_bytes": 1952
+}

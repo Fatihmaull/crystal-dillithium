@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Server-class acceleration context (\textbf{literature only}, not measured on our laptop).}
+\label{tab:server-projection}
+\begin{tabular}{lll}
+\toprule
+\textbf{Approach} & \textbf{Reported context} & \textbf{Implication for SigVerify} \\
+\midrule
+AVX-512 Dilithium~\cite{zheng2023optimized,zhang2023arxiv_dilithium_avx} & Vectorized NTT/verify on x86 server & Potential multi$\times$ verify speedup if integrated \\
+GPU NTT~\cite{nguyen2025gpu_dilithium,lee2023gpu_ntt,chung2023gpuavx512} & Offload polynomial layer & Raises $T_{gpu}$ in $W_{total}$ model \\
+FPGA co-design~\cite{mao2023trets_codesign,wang2022tetc_fpga_poly} & Pipelined multiply & Validator appliance path \\
+\midrule
+\textbf{Our measurement} & Client i7-8550U AVX2 & Relative TPS index $\approx 17.5\%$ @ 8$\times$64 \\
+\bottomrule
+\end{tabular}
+\end{table}

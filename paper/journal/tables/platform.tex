@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Measured evaluation platform and software stack.}
+\label{tab:platform}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+CPU & Intel Core i7-8550U (4 cores, 8 threads, AVX2) \\
+RAM & 20 GB \\
+OS & Windows 10 Pro 64-bit \\
+GPU & AMD Radeon R7 M440 (not used for benchmarks) \\
+Rust harness & \texttt{pqc-bench}, \texttt{pqc-vault} (release build) \\
+Crypto libraries & \texttt{ed25519-dalek}, \texttt{pqcrypto-dilithium3} \\
+Python simulators & 3.10+ (\texttt{fragment\_sim.py}, \texttt{w\_total\_sim.py}) \\
+Reproducibility & \texttt{scripts/run\_all.ps1}; seed $0\times$50474321534F4C41 \\
+\bottomrule
+\end{tabular}
+\end{table}

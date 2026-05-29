@@ -1,0 +1,132 @@
+\section{Results}\label{sec:results}
+
+We structure results by research question. All values trace to \texttt{experiments/results/} unless noted as literature projection.
+
+\subsection{RQ1: Latency and parallel throughput}
+
+\subsubsection{Single-signature latency (three-run aggregate)}
+Table~\ref{tab:lat-agg} summarizes micro-benchmarks across three runs. Dilithium3 median latency is $281.7 \pm 26.9\,\mu$s vs.\ $51.6 \pm 3.5\,\mu$s for Ed25519 (${\approx}5.5\times$). Mean and P95 gaps are larger, reflecting tail behavior on AVX2 software paths.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-verify latency over three runs (mean of per-run statistics $\pm$ std across runs).}
+\label{tab:lat-agg}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Scheme} & \textbf{Mean ($\mu$s)} & \textbf{Median ($\mu$s)} & \textbf{P95 ($\mu$s)} \\
+\midrule
+Ed25519 & $65.5 \pm 9.6$ & $51.6 \pm 3.5$ & $98.0 \pm 11.4$ \\
+Dilithium3 & $365.5 \pm 66.5$ & $281.7 \pm 26.9$ & $578.2 \pm 60.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bootstrap 95\% confidence intervals on pooled samples (Table~\ref{tab:lat-ci}) are disjoint: Ed25519 mean $72.2\,\mu$s [69.7, 75.3] vs.\ Dilithium3 $387.7\,\mu$s [380.3, 394.9].
+
+\begin{table}[htbp]
+\centering
+\caption{Bootstrap 95\% CI on mean latency ($\mu$s), pooled samples.}
+\label{tab:lat-ci}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Scheme} & \textbf{Mean} & \textbf{95\% CI} \\
+\midrule
+Ed25519 & 72.2 & [69.7, 75.3] \\
+Dilithium3 & 387.7 & [380.3, 394.9] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{latency_hist.pdf}
+\caption{Single-signature verification latency density (canonical run). Signature sizes: 64 B (Ed25519) vs.\ 3309 B (Dilithium3).}
+\label{fig:latency}
+\end{figure}
+
+\subsubsection{Formal statistical tests}
+Table~\ref{tab:stats} reports tests on pooled latency samples ($n{=}5000$ per scheme after subsampling). Distributions differ with large effect size (Cohen's $d \approx 1.10$), supporting H1.
+
+\begin{table}[htbp]
+\centering
+\caption{Formal tests (\texttt{statistical\_tests.json}).}
+\label{tab:stats}
+\begin{tabular}{lr}
+\toprule
+\textbf{Test} & \textbf{Value} \\
+\midrule
+Mann--Whitney $U$ & 67574 \\
+$p$ (approx.) & $<0.001$ \\
+Welch $t$ & 54.91 \\
+Cohen's $d$ & 1.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Parallel throughput}
+At eight threads and batch size 64, the three-run mean relative TPS index is $17.5 \pm 3.4\%$ (Ed25519 $48{,}621$ vs.\ Dilithium3 $8{,}555$ verifications/s), supporting H2. Figure~\ref{fig:tps} shows the index vs.\ thread count at batch 64; Figure~\ref{fig:heatmap} shows the full threads $\times$ batch matrix. Table~\ref{tab:throughput-summary} lists representative configurations; the complete matrix appears in Appendix~\ref{sec:appendix} and Supplementary Material.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{tps_vs_concurrency.pdf}
+\caption{Relative throughput index vs.\ worker threads (batch${=}64$).}
+\label{fig:tps}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{throughput_heatmap.pdf}
+\caption{Relative TPS index heatmap (Dilithium3 / Ed25519, \%).}
+\label{fig:heatmap}
+\end{figure}
+
+\input{tables/throughput_summary.tex}
+
+\textbf{Answer to RQ1.} The latency and throughput gap is large and statistically significant on client-class AVX2 hardware; parallel batching improves absolute throughput but does not close the gap (index $\approx 17.5\%$ at the reference configuration).
+
+\subsection{RQ2: Fragmentation viability}
+
+With 3309-byte signatures, $M{=}1280$, and $H{=}48$, each transaction requires exactly $k{=}3$ fragments. Table~\ref{tab:fragmentation} lists baseline loss sweeps; Figure~\ref{fig:frag} plots success vs.\ loss. At 1\% loss, success is 97.3\% (H3 satisfied); at 5\% loss, 85.4\%; independent loss predicts $(1-p)^3 \approx 85.7\%$ at $p{=}0.05$.
+
+\input{tables/fragmentation.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fragment_success.pdf}
+\caption{Reconstruction success vs.\ packet loss (10{,}000 trials per point).}
+\label{fig:frag}
+\end{figure}
+
+Sensitivity across MTU and header sizes appears in Figure~\ref{fig:frag-sens}; one retransmission round improves marginal regimes (see Supplementary sensitivity table).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fragment_sensitivity.pdf}
+\caption{Fragmentation sensitivity (MTU 1280 vs.\ 1400 B; header 32--64 B).}
+\label{fig:frag-sens}
+\end{figure}
+
+\textbf{Answer to RQ2.} Fragmentation is viable at low loss with three datagrams; production deployments above ${\sim}5\%$ loss require FEC, retransmission, or larger effective MTU paths.
+
+\subsection{RQ3: CU scheduling}
+
+Calibrated $T_{cpu} \approx 0.199$, $W_{base}{=}5000$, $\alpha{=}50{,}000$, $\beta{=}\gamma{=}0$. Figure~\ref{fig:sched} shows aggregate CU utilization vs.\ concurrency; stalls begin at 128 concurrent verifications. Table~\ref{tab:scheduler-ablation} compares ablation configs; \texttt{alpha\_only} matches the selected client model. Server projection with $T_{gpu}{=}0.35$ reduces headroom (literature-based, not measured here).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{scheduler_cu.pdf}
+\caption{Aggregate CU utilization under $W_{total}$ scheduling (1.4M cap dashed).}
+\label{fig:sched}
+\end{figure}
+
+\input{tables/scheduler_ablation.tex}
+
+\textbf{Answer to RQ3.} The model prevents stalls up to concurrency 64 on our calibration (H4); high concurrency still hits the cap, motivating server acceleration or admission shaping.
+
+\subsection{RQ4: Vault workflow}
+
+Table~\ref{tab:vault-ops} summarizes audit-logged operations. Deposit and withdraw completed with \texttt{success: true}; \texttt{verify-fail} demonstrates rejection of mismatched message/signature pairs (H5).
+
+\input{tables/vault_ops.tex}
+
+\textbf{Answer to RQ4.} Off-chain Dilithium3 custody flows are feasible for prototyping RWA controls; on-chain commitment and Solana program integration remain future work.

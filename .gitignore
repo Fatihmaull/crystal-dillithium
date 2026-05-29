@@ -1,0 +1,40 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.blg
+*.bbl
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bcf
+*.run.xml
+main_expanded.*
+
+# Rust
+experiments/bench/target/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local-only artifacts
+experiments/results/vault_secret.hex
+
+# Local machine / unrelated files
+DxDiag.txt
+Sister_C_K5_2026.pdf
+versi awal paper kita.pdf
+
+# Figure PNG previews (PDFs are used by LaTeX)
+paper/figures/*.png
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

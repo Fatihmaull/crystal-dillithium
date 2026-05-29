@@ -1,0 +1,100 @@
+%% Combined manuscript + supplementary (target: 20 pages total)
+%% Does not modify main_journal.tex or supplementary.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\graphicspath{{../../paper/figures/}}
+
+\title{CRYSTALS-Dilithium Verification on a Sealevel-Inspired Runtime:\\
+Empirical Gaps, Network Fragmentation, and CU-Aware Scheduling for Solana-Class Blockchains\\
+\large (Combined manuscript and supplementary tables)}
+
+\author{
+Wisnu Uriawan$^{1}$ \and Muhammad Fatih Maulana$^{1}$ \and Muhammad Fauzan Ashshidiq$^{1}$ \\
+Muhammad Nur Daffa Naufal Putra$^{1}$ \and Muhammad Fakhruddin Al Farrosy$^{1}$ \\[0.4em]
+\small $^{1}$Informatics Department, UIN Sunan Gunung Djati Bandung, Indonesia \\
+\small Corresponding author: wisnu\_u@uinsgd.ac.id
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+High-throughput blockchains depend on fast Ed25519 verification in SigVerify and Sealevel, yet quantum adversaries threaten long-lived ECC keys. CRYSTALS-Dilithium (ML-DSA-65) is a leading replacement but stresses 1280-byte MTU limits and Solana compute units (CU). We evaluate an integrated framework---micro-benchmarks, fragmentation simulation, $W_{total}$ scheduling, and an off-chain vault---on a client-class Intel i7-8550U (AVX2, no CUDA). Three runs yield medians $51.6 \pm 3.5\,\mu$s (Ed25519) vs.\ $281.7 \pm 26.9\,\mu$s (Dilithium3) (${\approx}5.5\times$; Cohen's $d \approx 1.10$). At eight threads and batch~64, the relative throughput index is $17.5 \pm 3.4\%$. Fragmentation needs three datagrams per signature (97.3\% reassembly at 1\% loss). A calibrated scheduler avoids CU stalls below 64 concurrent verifications (1.4M CU cap). Measured laptop results are distinguished from literature AVX-512/GPU projections. Artifact: \texttt{scripts/run\_all.ps1}; full tables in Appendix~\ref{sec:supp-data}.
+\end{abstract}
+
+\noindent\textbf{Highlights:}
+(1)~Three-run reproducible benchmarks;
+(2)~formal statistics and throughput heatmaps;
+(3)~fragmentation sensitivity and $W_{total}$ ablation;
+(4)~Solana SigVerify mapping without mainnet TPS claims;
+(5)~off-chain Dilithium3 vault with negative tests.
+
+\input{sections/01_intro}
+\input{sections/02_background}
+\input{sections/03_related}
+\input{sections/04_framework}
+
+\input{sections/05_implementation}
+\input{sections/06_design}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/10_conclusion}
+
+\input{sections/09_appendix}
+
+% --- Merged supplementary (condensed; replaces stand-alone supplementary PDF) ---
+\appendix
+\section{Supplementary Experimental Data}\label{sec:supp-data}
+
+\subsection{Artifact reproduction}
+Clone the repository; run \texttt{.\textbackslash scripts\textbackslash run\_all.ps1}; then \texttt{python scripts/generate\_latex\_tables.py} and \texttt{.\textbackslash scripts\textbackslash build\_paper.ps1}. All paper numbers live under \texttt{experiments/results/} (do not hand-edit). Release tag \texttt{v1.0-artifact} on Zenodo is pending (replace \texttt{zenodo\_placeholder} in Data Availability).
+
+\subsection{Throughput matrix}
+Table~\ref{tab:throughput-appendix} lists all batch sizes at eight threads (canonical \texttt{throughput\_batch.csv}). Table~\ref{tab:throughput-full-combined} summarizes the full threads$\times$batch grid (relative index in \%); the complete 40-row listing is identical to the repository CSV.
+
+\input{tables/throughput_appendix_8t.tex}
+
+\begin{table}[htbp]
+\centering
+\caption{Throughput grid summary: relative TPS index (\%) by threads (rows) and batch (columns); Ed25519 baseline 100\% within each row configuration.}
+\label{tab:throughput-full-combined}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{c|ccccc}
+\toprule
+Threads & $b{=}1$ & $b{=}8$ & $b{=}32$ & $b{=}64$ & $b{=}128$ \\
+\midrule
+1 & 18.8 & 12.5 & 20.6 & 18.8 & 20.9 \\
+2 & 21.1 & 18.8 & 20.0 & 19.4 & 20.5 \\
+4 & 20.0 & 19.4 & 19.4 & 19.4 & 19.4 \\
+8 & 18.8 & 18.8 & 19.4 & \textbf{17.5} & 19.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textit{Note:} Cells are Dilithium3 vps$/$(Ed25519 vps)$\times 100$ from the canonical run; three-run mean at $8\times 64$ is $17.5 \pm 3.4\%$.
+
+\subsection{Fragmentation sensitivity}
+\input{tables/fragmentation_sensitivity}
+
+\subsection{Scheduler metadata}
+\texttt{scheduler\_meta.json}: $W_{base}{=}5000$, max CU per tx $1.4\times 10^6$, $T_{cpu}{\approx}0.199$, selected $\alpha{=}50{,}000$, $\beta{=}\gamma{=}0$; literature server projection uses $T_{gpu}{=}0.35$ (not measured here). Complete ablation rows appear in Table~\ref{tab:scheduler-ablation} (main text).
+
+\bibliographystyle{plainnat}
+\bibliography{../../reference}
+
+\end{document}

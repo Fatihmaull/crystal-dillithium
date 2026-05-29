@@ -1,0 +1,29 @@
+\section{Introduction}\label{sec:intro}
+
+Quantum computers capable of running Shor's algorithm undermine discrete-logarithm and factoring assumptions underlying modern public-key cryptography~\cite{gollamand2025earthsci,sharma2023scientificreports}. Blockchains that anchor decades of asset custody---including real-world asset (RWA) tokenization, staking keys, and governance---must plan migration before cryptographically relevant machines appear~\cite{abdelkhalek2024pqblockchain,duarte2023pq_blockchain}. High-throughput ledgers are especially exposed because they verify vast numbers of classical signatures per second at the network edge.
+
+Solana authenticates transactions with Ed25519~\cite{bernstein2012ed25519}, verifies signatures in parallel through SigVerify, and executes non-conflicting transactions concurrently in Sealevel~\cite{solana_whitepaper,watson2020solana,liao2025solana_conflicts}. CRYSTALS-Dilithium, standardized as ML-DSA in FIPS~204~\cite{nist_fips2042024}, is the default general-purpose post-quantum signature, but its integration collides with two structural bottlenecks on Solana-class systems:
+\begin{enumerate}
+    \item \textbf{Network MTU}: Turbine/QUIC transports commonly use 1280-byte datagram payloads, while Dilithium3 detached signatures in our harness occupy 3309 bytes (roughly $52\times$ the 64-byte Ed25519 footprint).
+    \item \textbf{Compute units (CU)}: Each transaction consumes a bounded CU budget during execution and verification; lattice verification is substantially heavier than elliptic-curve checks~\cite{garcia2023pqecdsa,solana_compute_budget}.
+\end{enumerate}
+
+Prior work optimizes Dilithium with AVX-512, ARM NEON, or GPUs~\cite{zheng2023optimized,kim2023armv8dilithium,lee2023gpu_ntt,chung2023gpuavx512,nguyen2025gpu_dilithium}, and models PQC blockchains under load~\cite{kim2023pq_simulation,lee2024pq_testbed,wu2025pq_fota}. Few studies, however, quantify Sealevel-\emph{style} parallel verification together with MTU fragmentation and CU-aware admission control on \textbf{reproducible open artifacts} tied to measured signature sizes.
+
+\subsection{Research questions}
+\textbf{RQ1:} How large is the latency and throughput gap between Ed25519 and Dilithium3 under a Sealevel-inspired parallel verification workload on accessible hardware?\\
+\textbf{RQ2:} Is fragmentation to 1280-byte MTU viable at realistic packet-loss rates for Dilithium-sized payloads?\\
+\textbf{RQ3:} Does a dynamic $W_{total}$ model prevent CU exhaustion under high verification concurrency?\\
+\textbf{RQ4:} Is an off-chain Dilithium3 vault workflow feasible for RWA-style custody pending on-chain integration?
+
+\subsection{Contributions}
+\begin{enumerate}
+    \item A reproducible Rust/Python artifact with \textbf{three independent benchmark runs}, aggregate CSVs, bootstrap confidence intervals, and formal statistical tests exported to \texttt{statistical\_tests.json}.
+    \item Network fragmentation and sensitivity analysis (MTU, header size, retransmission) grounded in measured payload sizes~\cite{petrov2026fragmentation,gharavi2023pqc_tls}.
+    \item CU-aware $W_{total}$ scheduling with ablation and literature-based server GPU projection~\cite{chen2025disc_scheduling,zheng2023optimized,nguyen2025gpu_dilithium}.
+    \item Solana architectural mapping (TPU $\rightarrow$ SigVerify $\rightarrow$ Sealevel) and CU traceability table.
+    \item An expanded off-chain \textbf{Quantum-Resistant Vault} (\texttt{init}, \texttt{deposit}, \texttt{withdraw}, \texttt{verify-fail}) with JSONL audit logging.
+\end{enumerate}
+
+\subsection{Paper organization}
+Section~\ref{sec:background} presents background and threat model. Section~\ref{sec:related} surveys related work across PQC blockchains, hardware acceleration, and network/scheduling. Section~\ref{sec:framework} describes the integrated framework. Section~\ref{sec:implementation} documents the implementation. Section~\ref{sec:design} states experimental design and hypotheses. Section~\ref{sec:results} answers RQ1--RQ4. Section~\ref{sec:discussion} discusses validity and implications. Section~\ref{sec:conclusion} concludes. Appendix~\ref{sec:appendix} summarizes extended throughput data.

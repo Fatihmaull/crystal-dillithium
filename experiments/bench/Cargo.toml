@@ -1,0 +1,25 @@
+[package]
+name = "pqc-bench"
+version = "0.1.0"
+edition = "2021"
+description = "Ed25519 vs Dilithium3 micro-benchmarks for post-quantum Solana research"
+
+[[bin]]
+name = "pqc-bench"
+path = "src/main.rs"
+
+[[bin]]
+name = "pqc-vault"
+path = "src/vault.rs"
+
+[dependencies]
+csv = "1.3"
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+pqcrypto-dilithium = "0.5"
+pqcrypto-traits = "0.3"
+rand = "0.8"
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
