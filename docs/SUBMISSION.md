@@ -36,3 +36,4 @@ Requires MiKTeX/TeX Live (`pdflatex`, `bibtex`). Journal target: ≥18 pages for
 ## Similarity / ethics
 - Conflict of interest: none (stated in manuscript)
 - Funding: department acknowledgment only
+- Generative AI: IEEE-style disclosure in Acknowledgment (`main.tex`); names systems, sections II--V + appendices + code, author accountability statement

@@ -48,3 +48,10 @@ cd post-quantum-paper
 ## Solana CU reference
 
 - Default max compute units per transaction: 1,400,000 (`solana_compute_budget` in `reference.bib`).
+- Documented native Ed25519 SigVerify tariff: ~1,500 CU/signature (protocol reference; used as $C_{\text{Ed25519}}$ anchor in Eq. cu-bridge).
+- $\alpha=50{,}000$ from offline grid search maps measured $T_{cpu}$ into CU space; not a BPF instruction count.
+
+## Platform rationale
+
+- i7-8550U chosen as minimal AVX2 edge/light-client baseline, not validator proxy.
+- Deliberately not AWS EC2: account-free reproducibility + bound feasibility on weakest plausible operator hardware; cloud replication deferred to future work.

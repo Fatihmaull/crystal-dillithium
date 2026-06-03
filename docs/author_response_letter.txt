@@ -63,6 +63,36 @@ Changes:
 - Shortened table headers (Frags, Gossip, Max c.)
 
 ---
+6. HARDWARE RATIONALE (why i7-8550U, not AWS EC2)
+---
+Response: Reviewer asked why a 2017-class CPU instead of inexpensive modern cloud instances.
+
+Changes:
+- Scope and Experimental Setup: deliberate minimal edge/light-client baseline; cloud deferred to avoid billing/hypervisor confounds and to keep artifact laptop-reproducible without cloud accounts
+- External validity / Limitations: EC2 would raise absolute vps but is orthogonal to relative-index goals on measured stack
+- docs/EXPERIMENT_LOG.md: platform rationale note
+
+---
+7. CU MODEL THEORY (alpha not explained vs BPF/Solana CU)
+---
+Response: Reviewer noted gap between grid-search alpha and BPF instruction equivalence.
+
+Changes:
+- New paragraph "Bridging native verify ratio to CU (not BPF instruction metering)"
+- New Eq. (cu-bridge): W_proxy ≈ C_Ed25519 · (t_Dil/t_Ed) ≈ C_Ed25519 / T_cpu
+- Clarified ~1,500 CU Ed25519 native tariff vs BPF VM metering; alpha=50,000 is offline calibration, not opcode count
+- Discussion CU metering + Limitations updated; notation table extended
+
+---
+8. IEEE AI DISCLOSURE FORMAT
+---
+Response: Align Acknowledgment with IEEE policy (identify AI, specify sections/tasks, responsibility statement).
+
+Changes:
+- Acknowledgment restructured per IEEE Author Center / PSPB Ops Manual: funding paragraph + separate AI disclosure paragraph naming systems, affected sections (II--V, appendices, code), and author accountability
+- Journal Acknowledgments merged to same IEEE-style wording (removed duplicate section header)
+
+---
 ARTIFACTS UPDATED
 - experiments/network/fragment_sim.py (correlated models)
 - scripts/plot_results.py (fragment_loss_bounds.pdf)

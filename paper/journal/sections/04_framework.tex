@@ -47,7 +47,7 @@ Solana meters work with compute units. We model total weight per PQC verificatio
 W_{total} = W_{base} + \alpha T_{cpu} + \beta T_{gpu} + \gamma (T_{cpu} T_{gpu}),
 \label{eq:weight}
 \end{equation}
-where $T_{cpu}\in(0,1]$ is the ratio of Dilithium to Ed25519 batch throughput at the reference configuration (8 threads, batch 64), $T_{gpu}{=}0$ on our platform, and $(\alpha,\beta,\gamma)$ are chosen via grid search to minimize CU stalls below the 1.4M cap~\cite{solana_compute_budget}. Weight evaluation is $O(1)$ per transaction; lattice SigVerify remains $O(n \log n)$ per signature in dimension $n$.
+where $T_{cpu}\in(0,1]$ is the ratio of Dilithium to Ed25519 batch throughput at the reference configuration (8 threads, batch 64), $T_{gpu}{=}0$ on our platform, and $(\alpha,\beta,\gamma)$ are chosen via grid search to minimize CU stalls below the 1.4M cap~\cite{solana_compute_budget}. Native Ed25519 SigVerify is charged through protocol tariffs (${\sim}1{,}500$~CU per signature), not BPF instruction counts; because ML-DSA lacks an on-chain tariff, we use the planning proxy $W_{\text{proxy}} \approx C_{\text{Ed25519}} \cdot (t_{\text{Dilithium}}/t_{\text{Ed25519}}) \approx C_{\text{Ed25519}}/T_{cpu}$ and calibrate $\alpha{=}50{,}000$ offline---not as a BPF opcode equivalent. Weight evaluation is $O(1)$ per transaction; lattice SigVerify remains $O(n \log n)$ per signature in dimension $n$.
 
 \subsection{Quantum-Resistant Vault}
 The \texttt{pqc-vault} binary stores Dilithium3 keys, SHA-256 balance commitments, and signed \texttt{deposit}/\texttt{withdraw} messages off-chain with append-only \texttt{vault\_events.jsonl}. Figure~\ref{fig:vault-seq} sketches the control plane.

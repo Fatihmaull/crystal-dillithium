@@ -1,7 +1,7 @@
 \section{Experimental Design}\label{sec:design}
 
 \subsection{Platform}
-Table~\ref{tab:platform} lists the measured environment. This is a \textbf{client-class} machine (Intel Core i7-8550U, 20~GB RAM, Windows 10) with AVX2 only---distinct from server validators with AVX-512 and discrete GPUs.
+Table~\ref{tab:platform} lists the measured environment. This is a \textbf{client-class} machine (Intel Core i7-8550U, 20~GB RAM, Windows 10) with AVX2 only---distinct from server validators with AVX-512 and discrete GPUs. We use this 2017-class CPU as a minimal edge/light-client baseline rather than rented cloud VMs (e.g., AWS EC2) to prove ML-DSA verify feasibility on low-spec operator hardware while keeping the artifact reproducible without cloud accounts or hypervisor confounds.
 
 \input{tables/platform.tex}
 
