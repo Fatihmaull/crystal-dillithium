@@ -1,0 +1,51 @@
+\chapter{TINJAUAN PUSTAKA}
+\label{chap:tinjauan_pustaka}
+
+\section{Hasil Penelitian Terdahulu (State of the Art / SoTA)}
+\label{sec:sota}
+Penelitian mengenai integrasi Kriptografi Pasca-Kuantum (PQC) pada teknologi blockchain telah dilakukan dalam beberapa tahun terakhir dengan fokus yang beragam. Pemetaan kontribusi ilmiah dan identifikasi kesenjangan penelitian (\textit{research gap}) dari studi terdahulu dirangkum secara komprehensif dalam Tabel \ref{tab:sota} berikut:
+
+\begin{table}[htbp]
+\centering
+\caption{Pemetaan State of the Art (SoTA) Integrasi PQC pada Blockchain}
+\label{tab:sota}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{4cm}p{3cm}p{3cm}p{3cm}p{4cm}@{}}
+\toprule
+\textbf{Identitas Literatur \& Tahun} & \textbf{Parameter Fokus Utama} & \textbf{Metodologi} & \textbf{Pemodelan Karakteristik Lapisan Jaringan} & \textbf{Batas Keterbatasan Riset / Research Gap yang Ditemukan} \\ \midrule
+Zheng et al. (2023) \cite{zheng2023optimized, zhang2023arxiv_dilithium_avx} & Optimalisasi level instruksi mekanik internal verifikasi Dilithium berbasis vektorisasi arsitektur x86. & Evaluasi komputasi instruksi mikro (micro-benchmarking) AVX-512. & Tidak dimodelkan (diabaikan secara penuh). & Penelitian bersifat terisolasi pada eksekusi mikro kode instruksi matematika murni; tidak mengevaluasi dampak integrasi tingkat sistem ketika algoritma dikepung oleh restriksi \textit{runtime} blockchain paralel. \\ \midrule
+Chung et al. (2024) \cite{chung2023gpuavx512} & Pengembangan pipeline verifikasi bertransparansi tinggi memanfaatkan sirkuit pemrosesan paralel GPU NTT akselerasi masif. & Offload operasi polinomial layer hardware GPU. & Tidak dimodelkan (diabaikan secara penuh). & Mengasumsikan ketersediaan mutlak \textit{hardware} kelas server datacenter mewah berbiaya tinggi; gagal menyajikan analisis portabilitas performa pada simpul operator tepi ber-hardware minimal. \\ \midrule
+Kim et al. (2023) \cite{kim2023pq_simulation, lee2024pq_testbed} & Evaluasi makroskopis dampak integrasi skema tanda tangan Dilithium pada blockchain. & Pemodelan simulasi blockchain murni (menghitung parameter latensi perambatan blok global secara abstrak makro). & Pemodelan propagasi latensi makro. & Bersifat terlalu umum untuk blockchain konvensional; kehilangan karakteristik fungsional hulu yang spesifik pada runtime Solana kelas dunia (seperti korelasi paralel penguncian akun Sealevel dan kuota \textit{Compute Unit}). \\ \midrule
+\textbf{Proposal Penelitian Tugas Akhir Ini (2026)} & Karakterisasi empiris performa fisik multi-threading paralel Rayon (Matriks Threads-Batch) pada spesifikasi hardware kelas klien AVX2 minimal. & Simulasi kejadian diskret Python komprehensif mengevaluasi \textit{independent}, \textit{common-cause}, dan \textit{burst link loss} pada konstrain MTU internet 1280 B. & Merumuskan model analitis hibrida $W_{total}$ melalui optimasi kalibrasi \textit{grid-search} melacak kerentanan restriksi anggaran kuota konsensus 1,4 Juta CU. & \textbf{Mengintegrasikan tiga lapisan analisis sistem sekaligus} (fisik komputasi hulu, keandalan fragmen sirkuit jaringan, dan konstrain biaya virtual konsensus) untuk merancang cetak biru peta jalan transisi blockchain berkecepatan tinggi yang komprehensif. \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Dasar Teori}
+\label{sec:dasar_teori}
+
+\subsection{Kerentanan Kuantum Sistem Kriptografi Ed25519 Klasik}
+Sistem keamanan tanda tangan digital Ed25519 bersandar pada skema matematika kurva eliptik Edwards di atas medan prima (\textit{finite field}) Curve25519 \cite{bernstein2012ed25519}. Masalah logaritma diskret kurva eliptik (ECDLP) mengasumsikan bahwa jika diberikan titik kurva $P$ dan $Q = k \cdot P$, maka sangat sulit secara komputasi klasik untuk mencari nilai skalar privat $k$. Namun, di dalam komputasi kuantum, keberadaan register qubit yang berada dalam kondisi superposisi koheren memungkinkan eksekusi Algoritma Shor. Algoritma kuantum ini memanfaatkan transformasi Fourier kuantum (\textit{Quantum Fourier Transform} / QFT) untuk mendeteksi periodisitas fungsi matematika secara paralel dalam ruang Hilbert \cite{sharma2023scientificreports}. Kemampuan ini memangkas waktu pemecahan masalah ECDLP dari skala sub-eksponensial menjadi skala polinomial, yang berarti komputer kuantum mampu mengekstrak kunci privat dari kunci publik yang tersiar di jaringan, menghancurkan seluruh keabsahan sistem autentikasi transaksi blok klasik secara total.
+
+\subsection{Struktur Matematika Ring Polinomial CRYSTALS-Dilithium}
+Berbeda dengan struktur aljabar kurva, skema CRYSTALS-Dilithium mengalihkan basis keamanan teoritisnya pada tingkat kesulitan memecahkan variasi masalah mencari vektor terpendek di dalam kisi geometri berdimensi tinggi, yang dikenal sebagai masalah \textit{Module Learning with Errors} (M-LWE) dan \textit{Module Short Integer Solution} (M-SIS) \cite{nist_fips2042024}. Seluruh operasi aljabar Dilithium dieksekusi di dalam ruang ring polinomial kuosien $R_q = \mathbb{Z}_q[X]/(X^n+1)$. Untuk varian standar keamanan tingkat 3 (Dilithium3 / ML-DSA-65), parameter dimensi derajat polinomial dikunci secara rigid pada konstanta $n=256$, sedangkan modulus prima diatur pada nilai kuantitas $q=8.380.417$.
+
+Aktivitas dominan dari komputasi verifikasi Dilithium melibatkan operasi konvolusi berat berupa perkalian vektor dan matriks polinomial berdimensi tinggi \cite{sharma2023icbc_dilithium}. Guna menghindari kompleksitas komputasi konvolusi klasik bernilai kuadratis $\mathcal{O}(n^2)$, diimplementasikan algoritma transformasi bilangan teoretis \textit{Number Theoretic Transform} (NTT). NTT beroperasi secara analog seperti Transformasi Fourier Diskret (\textit{Discrete Fourier Transform}), memetakan polinomial dari domain koefisien menuju domain evaluasi memanfaatkan akar kesatuan primitif ke-$2n$ modulo $q$ ($\omega$):
+\begin{equation}
+\hat{a}_i = \sum_{j=0}^{n-1} a_j \omega^{ij} \pmod q, \quad i=0,1,\dots,n-1
+\end{equation}
+Melalui pemetaan ke domain evaluasi ini, operasi konvolusi polinomial yang mahal dapat direduksi secara drastis menjadi operasi perkalian titik komponen demi komponen (\textit{pointwise product}) dengan kompleksitas waktu $\mathcal{O}(n \log n)$. Namun, meskipun telah dioptimalkan via NTT, kalkulasi aritmatika modular berulang ini tetap menyerap daya siklus komputasi CPU yang sangat masif apabila dijalankan di atas register prosesor klasik tanpa akselerasi paralel SIMD yang lebar.
+
+\subsection{Konstrain Runtime Sealevel Solana, Klaster SigVerify, dan Aturan Paket TPU}
+Solana mengandalkan \textit{runtime} Sealevel untuk mencapai skalabilitas tinggi melalui eksekusi paralel dari transaksi-transaksi yang tidak saling memperebutkan kunci akses akun yang sama (\textit{non-conflicting transactions}) \cite{solana_whitepaper}. Siklus pemrosesan data masuk dimulai ketika paket data transaksi tiba di pintu gerbang Transaction Processing Unit (TPU) melalui jalur koneksi protokol QUIC. Paket data mentah ini wajib melalui klaster penyaringan awal yang disebut tahap SigVerify. Fungsi utama dari tahap SigVerify adalah menguji integritas kriptografi paket secara kolektif memanfaatkan teknik pemrograman \textit{vectorized batch checking} \cite{liao2025solana_conflicts}. Tanda tangan transaksi yang lolos uji verifikasi akan diteruskan menuju sub-sistem \textit{banking stage} untuk dialokasikan ke dalam antrean kunci penguncian akun \textit{runtime} Sealevel, sedangkan paket transaksi yang gagal divalidasi akan langsung dibuang di pintu gerbang awal. Jika skema kriptografi diganti menjadi Dilithium, ukuran \textit{payload} tanda tangan yang membengkak menuntut penanganan memori fisik buffer TPU yang berbeda karena data transaksi harus disusun ulang dari pecahan paket fragmen sebelum proses penyaringan SigVerify dapat dieksekusi \cite{solana_compute_budget}.
+
+\section{Hipotesis Penelitian}
+\label{sec:hipotesis}
+Sebagai landasan pengujian kuantitatif awal, hipotesis ilmiah dari penelitian Tugas Akhir ini disusun sebagai berikut:
+\begin{enumerate}
+    \item \textbf{Hipotesis 1 (Kesenjangan Latensi Mikro):} Nilai tengah sebaran (median latensi) dari proses eksekusi komputasi verifikasi tanda tangan digital tunggal CRYSTALS-Dilithium3 akan bernilai minimum 5 kali lipat lebih lambat dan menghasilkan kurva sebaran ekor kanan (\textit{right-tail behavior}) yang lebih tebal dibandingkan dengan \textit{baseline} performa Ed25519 klasik pada platform perangkat keras prosesor AVX2 kelas klien.
+    \item \textbf{Hipotesis 2 (Batas Throughput Paralel):} Nilai indeks efisiensi keluaran \textit{throughput} relatif dari pemrosesan paralel pasca-kuantum Dilithium3 pada konfigurasi performa multi-threading optimal (8 thread pekerja, ukuran batch 64) tidak akan mampu melampaui batas ambang kapasitas 25\% dari total performa eksekusi Ed25519 klasik pada kondisi beban kerja yang setara.
+    \item \textbf{Hipotesis 3 (Reliabilitas Rekonstruksi Fragmen Paket):} Tingkat keberhasilan rekonstruksi paket muatan pasca-kuantum (\textit{reassembly success rate}) pada lapisan simulator jaringan TPU akan mampu mempertahankan nilai keandalan di atas batas minimal standar operasional 95\% di bawah pengaruh tingkat gangguan hilangnya paket independen dan kerugian berkorelasi pada parameter loss nominal sebesar 1\%.
+    \item \textbf{Hipotesis 4 (Ambang Batas Kelebihan Compute Budget):} Model fungsi analitis offline $W_{total}$ yang dikalibrasi via pencarian kisi kuadrat terkecil mampu memprediksi secara akurat titik batas kritis skala konkurensi pemrosesan verifikasi transaksi pasca-kuantum, di mana kapasitas eksekusi sistem diprediksi akan mengalami kemacetan total (\textit{concurrency stall}) tepat ketika volume transaksi melampaui angka batas konkurensi 64 transaksi di bawah restriksi anggaran kuota konsensus 1,4 Juta Compute Unit.
+    \item \textbf{Hipotesis 5 (Ketahanan Kustodian Vault):} Purwarupa \textit{off-chain vault} berbasis PQC akan berhasil mengotorisasi logika bisnis penyetoran (\textit{deposit}) dan penarikan (\textit{withdraw}) secara sah, dan secara deterministik akan menghasilkan penolakan instan (\textit{verify-fail rejection}) jika diinjeksi dengan skenario serangan manipulasi \textit{payload} atau tanda tangan palsu.
+\end{enumerate}

@@ -1,0 +1,71 @@
+\chapter{METODOLOGI PENELITIAN}
+\label{chap:metodologi}
+
+\section{Metode yang Digunakan}
+\label{sec:metode}
+Penelitian Tugas Akhir ini dirancang menggunakan pendekatan metodologi rekayasa eksperimental kuantitatif yang \textit{end-to-end} \cite{kim2023pq_simulation, lee2024pq_testbed}. Seluruh tahapan riset disusun secara sistematis ke dalam empat blok arsitektur eksperimen terisolasi yang saling terhubung untuk mengekstrak parameter portabilitas level sistem. Flowchart metodologi riset digambarkan dan dielaborasikan sebagai berikut:
+
+\begin{enumerate}
+    \item \textbf{Tahap 1: Pengujian Mikro Komputasi Paralel (Rust Benchmark Harness Engine)} \\
+    Menginisialisasi \textit{environment} via Cargo Rust dan penguncian benih kriptografi deterministik. Dilakukan injeksi 1.000 iterasi awal (\textit{Warmup Samples Loop}) untuk eliminasi OS Jitter, dilanjutkan eksekusi \textit{loop} utama sebanyak 10.000 sampel kriptografi Ed25519 vs Dilithium3. Variasi iterasi dilakukan pada matriks Thread Pool Rayon \{1, 2, 4, 8\} $\times$ Batch Size \{1, 8, 32, 64, 128\}. Data kasar kemudian diekspor ke berkas \texttt{latency\_aggregate.csv}.
+    
+    \item \textbf{Tahap 2: Simulasi Keandalan Rekonstruksi Paket (Discrete-Event Network Simulator)} \\
+    Menggunakan input dari tahap 1 berupa \textit{payload} tanda tangan, dilakukan inisialisasi properti jaringan dengan MTU = 1280 Byte dan header paket = 48 Byte. Diperoleh perhitungan faktor fragmentasi matematis eksak: K-Frags = $\lceil S / (MTU - H) \rceil$. Pengujian jaringan dieksekusi sebanyak 10.000 \textit{trials} per model gangguan (Bernoulli Independen, \textit{Common-Cause}, dan \textit{Burst}). Analisis sensitivitas dilakukan pada parameter loss (0\%-10\%) dan Retries (0-1).
+    
+    \item \textbf{Tahap 3: Simulasi Penjadwalan Anggaran Konsensus ($W_{total}$ Weight Grid Matcher)} \\
+    Menggunakan \textit{input rasio throughput} riil dari tahap 1, diinisialisasi konstrain protokol dengan batas maksimum anggaran 1.400.000 CU per transaksi \cite{solana_compute_budget}. Dilakukan fungsi pencarian optimasi \textit{grid search} untuk melacak koefisien kalibrasi (Alpha, Beta, Gamma) dan penyusunan skenario alokasi konkurensi pada skala multi-transaksi (1 s.d 128) untuk mengekstrak prediksi \textit{concurrency stall}.
+    
+    \item \textbf{Tahap 4: Implementasi Protokol Kustodian Aman (Off-Chain Vault Core Binary)} \\
+    Mengkompilasi aplikasi \textit{executable binary} mandiri \texttt{pqc-vault} berbasis bahasa Rust. Diuji logika operasi kustodian komplit meliputi: \textit{Init-Key}, \textit{Deposit}, dan \textit{Withdrawal}. Skenario dilanjutkan dengan penyuntikan rekayasa serangan negatif (\textit{Mismatched/Corrupted Signature Payload}) dan diakhiri perekaman jejak audit secara \textit{real-time} ke berkas \texttt{vault\_events.jsonl} \cite{duarte2023pq_blockchain}.
+\end{enumerate}
+
+\section{Data dan Sumber Data}
+Sesuai dengan filosofi pengujian performa sistem kriptografi murni, penelitian ini mengeliminasi penggunaan dataset sekunder pihak ketiga guna menjamin kebebasan dari \textit{noise} eksternal dan menjaga integritas replikasi data. Seluruh data yang diolah di dalam rantai eksperimen merupakan data primer sintetis terisolasi yang dibangun secara \textit{on-the-fly} oleh sistem \textit{harness}. Aktivitas pembangkitan data dikunci menggunakan parameter benih deterministik tetap (\textit{fixed cryptographic baseline seed}) bernilai \texttt{0x50474321534F4C41}. Melalui penguncian benih ini, generator angka acak semu (PRNG) yang menggerakkan mesin kriptografi \texttt{ed25519-dalek} dan \texttt{pqcrypto-dilithium3} akan memproduksi deretan pasangan kunci publik, kunci privat, dan pesan \textit{payload} yang identik di setiap sesi eksperimen. Jumlah data sampel yang dibangkitkan ditetapkan secara masif sebanyak 10.000 pasang sampel per sesi.
+
+\section{Pra-pemrosesan Data}
+Data kasar berwujud \textit{timestamp} waktu mikro yang ditangkap oleh penghitung internal arsitektur sirkuit prosesor wajib melalui dua tahapan pra-pemrosesan data sebelum ditarik kesimpulannya:
+\begin{enumerate}
+    \item \textbf{Eksekusi Loop Eliminasi Jitter (Warmup Phase):} Sebelum rangkaian pencatatan data 10.000 sampel dijalankan, program mengeksekusi siklus 1.000 operasi verifikasi awal secara berulang tanpa merekam hasilnya ke dalam tabel. Fase pemanasan ini bertujuan untuk mengkondisikan sirkuit memori \textit{cache} L1/L2 agar terisi penuh oleh instruksi NTT, serta mengeliminasi gangguan fluktuasi penjalaran instruksi (\textit{kernel jitter}) dari sistem operasi \cite{zheng2023optimized}.
+    \item \textbf{Resampling Bootstrap Selang Kepercayaan:} Untuk menjamin akurasi estimasi nilai rata-rata dari karakteristik \textit{heavy-tailed} yang umum dijumpai pada komputasi algoritma berbasis kisi, diimplementasikan algoritma pra-pemrosesan statistik \textit{resampling Bootstrap}. Melalui penarikan sampel ulang dengan pengembalian (\textit{resampling with replacement}) sebanyak 5.000 sub-sampel terpisah, dibangun rentang presisi indikator batas selang kepercayaan 95\% (95\% Confidence Intervals / CI) untuk parameter mean latensi.
+\end{enumerate}
+
+\section{Arsitektur Model}
+Arsitektur model rekayasa dalam penelitian Tugas Akhir ini memadukan dua komponen fungsional utama:
+\begin{enumerate}
+    \item \textbf{Struktur Pool Multi-Threading Paralel Rayon:} Model ini mensimulasikan mekanisme klaster SigVerify Solana dengan memanfaatkan pustaka Rayon di dalam bahasa Rust \cite{solana_whitepaper}. Pool pekerja Rayon dibangun di atas prinsip arsitektur \textit{work-stealing scheduling}. Ketika tumpukan batch didistribusikan ke dalam pool berukuran $t$ thread logis, scheduler bertugas memecah array pointer transaksi ke dalam sub-tugas modular secara dinamis.
+    \item \textbf{Model Alokasi Anggaran Konsensus Virtual ($W_{total}$):} Model analitis hibrida \textit{offline} dikembangkan menggunakan skrip Python untuk mensimulasikan beban biaya kuota transaksi tanpa mengeksekusi instruksi \textit{virtual machine} Solana (BPF) secara langsung \cite{solana_compute_budget}. Rumusan matematika model didefinisikan sebagai fungsi linear berbobot: $W_{total} = W_{base} + \alpha T_{cpu} + \beta T_{gpu} + \gamma(T_{cpu}T_{gpu})$.
+\end{enumerate}
+
+\section{Skenario Pelatihan dan Pengujian}
+Skenario pengujian dijabarkan ke dalam tiga domain evaluasi:
+\begin{enumerate}
+    \item \textbf{Skenario Pengujian Mikro Komputasi Paralel:} Program menyapu seluruh sel di dalam matriks konfigurasional untai benang pekerja dan ukuran batch. Eksekusi dicatat menggunakan presisi jam \textit{hardware} untuk mengekstrak P95 dan \textit{Verifications Per Second} (VPS).
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.8\textwidth]{../paper-utama/paper/figures/throughput_heatmap.pdf}
+        \caption{Matriks \textit{heatmap} pengukuran komputasi paralel yang memetakan efisiensi \textit{throughput} per \textit{thread} dan ukuran \textit{batch}.}
+        \label{fig:throughput_heatmap}
+    \end{figure}
+    \item \textbf{Skenario Pengujian Keandalan Fragmentasi Jaringan Layer TPU:} Menggunakan simulator kejadian diskret Python, tanda tangan digital lepas Dilithium3 dikondisikan ke dalam model transmisi internet statis ($S=3309, M=1280, H=48$) \cite{petrov2026fragmentation}. Pengujian melacak skema kegagalan independen (Bernoulli) dan kerugian berkorelasi (\textit{Common-Cause}/\textit{Burst}) \cite{gharavi2023pqc_tls}.
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.7\textwidth]{../paper-utama/paper/figures/fragment_loss_bounds.pdf}
+        \caption{Grafik batas bawah keberhasilan rekonstruksi paket (\textit{reassembly}) di bawah pengaruh variasi tingkat kerugian \textit{network loss}.}
+        \label{fig:fragment_loss_bounds}
+    \end{figure}
+    \item \textbf{Skenario Validasi Pengujian Kustodian Kunci Vault:} Purwarupa biner mengeksekusi simulasi 1.000 transaksi \textit{deposit} dan 1.000 \textit{withdrawal}, diakhiri dengan uji keandalan \textit{verify-fail} atas tanda tangan yang rusak secara disengaja.
+\end{enumerate}
+
+\section{Evaluasi Model}
+Proses penarikan kesimpulan ilmiah dan pengujian derajat keabsahan hasil rekayasa bersandar sepenuhnya pada parameter evaluasi kuantitatif ketat berikut: 
+\begin{itemize}
+    \item \textbf{Komputasi Mikro:} Tingkat signifikansi perbedaan sebaran diuji melalui eksekusi \textit{Mann-Whitney U-test} dan \textit{Welch's t-test}, dengan kriteria penolakan hipotesis nol secara mutlak pada ambang batas kritis $p < 0,001$. Magnitudo efek komputasi kisi dinyatakan sah apabila estimasi parameter Cohen's $d$ melampaui batas nilai nominal $> 0,8$. 
+    \item \textbf{Keandalan Jaringan Layer TPU:} Diukur dari nilai persentase keberhasilan penyusunan paket data transaksi (\textit{Reconstruction Success Rate}) di atas batasan minimal kriteria keandalan 95\%.
+    \item \textbf{Pengendalian Kuota Biaya Konsensus:} Ambang kemacetan eksekusi dinyatakan valid apabila fungsi pemodelan analitis $W_{total}$ melaporkan grafik utilitas kuota menyentuh persentase 100\% di bawah limitasi anggaran 1,4 Juta CU per transaksi.
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.7\textwidth]{../paper-utama/paper/figures/scheduler_cu.pdf}
+        \caption{Prediksi utilitas agresif \textit{Compute Unit} terhadap peningkatan skala \textit{concurrency} blok di atas ambang 1.4M CU.}
+        \label{fig:scheduler_cu}
+    \end{figure}
+\end{itemize}

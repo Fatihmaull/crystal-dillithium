@@ -1,66 +1,57 @@
-# CRYSTALS-Dilithium Verification for Solana-Compatible Migration
+# Post-Quantum Cryptography Paper & Campus Proposal Workspace
 
-Reproducible research artifact: **Sealevel-inspired** micro-benchmarks, network fragmentation bounds, analytical CU admission modeling, and a vault prototype for **CRYSTALS-Dilithium3** vs Ed25519.
+Repositori ini disusun ke dalam dua kategori utama untuk memisahkan naskah publikasi ilmiah (paper utama) dengan usulan tugas akhir untuk pihak akademis kampus (proposal-kampus).
 
-**Repository:** [github.com/Fatihmaull/crystal-dillithium](https://github.com/Fatihmaull/crystal-dillithium)
+## Struktur Repositori
 
-## Quick start
+```
+post-quantum-paper/
+├── paper-utama/       # Naskah paper akademis, kode eksperimen, dan script pendukung
+└── proposal-kampus/   # Draf proposal tugas akhir berbahasa Indonesia untuk kebutuhan kampus
+```
 
+---
+
+## 1. [Paper Utama (paper-utama)](paper-utama/)
+
+Berisi manuskrip ilmiah, eksperimen, dan kode simulasi untuk verifikasi CRYSTALS-Dilithium di platform Solana.
+
+### Menjalankan Eksperimen & Simulasi
+Masuk ke direktori `paper-utama` terlebih dahulu:
 ```powershell
-cd post-quantum-paper
+cd paper-utama
 .\scripts\run_all.ps1
 ```
+Output:
+- `experiments/results/*.csv` — Data hasil benchmark komputasi
+- `paper/figures/*.pdf` — Hasil grafik visualisasi data
 
-Outputs:
-
-- `experiments/results/*.csv` — measured benchmarks (source of truth for paper numbers)
-- `paper/figures/*.pdf` — plots for LaTeX
-
-## Build paper
-
+### Melakukan Kompilasi Paper (LaTeX)
+Untuk mengompilasi naskah paper utama (`main.pdf`, `main_journal.pdf`, dsb):
 ```powershell
+cd paper-utama
 .\scripts\build_paper.ps1
 ```
+*Catatan: Memerlukan MiKTeX atau TeX Live terinstal di sistem Anda.*
 
-Builds `main.pdf` (IEEE conference manuscript), optional `main_conference_short.pdf`, and `paper/journal/main_journal.pdf`. Close `main.pdf` in the viewer if the build reports ``can't write on file``. Requires MiKTeX/TeX Live (`pdflatex`, `bibtex`).
+---
 
-| Output | Source |
-|--------|--------|
-| `main.pdf` | [`main.tex`](main.tex) — expanded IEEE draft (~13 pages) |
-| `main_conference_short.tex` | Archived ~5-page IEEE conference draft |
-| `paper/journal/main_journal.pdf` | Journal submission (modular sections) |
+## 2. [Proposal Tugas Akhir (proposal-kampus)](proposal-kampus/)
 
-## Scope
+Berisi draf proposal tugas akhir (dalam Bahasa Indonesia) sebagai prasyarat sidang proposal di kampus.
 
-This work is a **feasibility study and benchmark artifact**. It does **not** modify Solana, Sealevel, SigVerify, TPU, or PoH, and does **not** claim mainnet TPS. Server AVX-512/GPU figures are literature-only projections.
+### Melakukan Kompilasi Proposal
+Masuk ke direktori `proposal-kampus` terlebih dahulu:
+```powershell
+cd proposal-kampus
+pdflatex proposal
+bibtex proposal
+pdflatex proposal
+pdflatex proposal
+```
+Perintah di atas akan menghasilkan berkas `proposal.pdf` yang berisi Bab I, II, dan III.
 
-## Repository layout
+---
 
-| Path | Purpose |
-|------|---------|
-| `main.tex` | Primary IEEE manuscript |
-| `experiments/bench/` | Rust: Ed25519 vs Dilithium3 benchmarks + vault |
-| `experiments/network/` | Fragmentation simulator (independent + correlated loss) |
-| `experiments/scheduler/` | Analytical CU admission model simulation |
-| `scripts/` | `run_all.ps1`, `build_paper.ps1`, plots, LaTeX tables |
-| `paper/journal/` | Journal track (sections, tables, supplementary) |
-| `paper/figures/` | Generated PDF figures |
-| `docs/` | Submission checklist, experiment log, author response |
-
-## Journal package
-
-| Path | Purpose |
-|------|---------|
-| `paper/journal/main_journal.tex` | Q1-ready journal manuscript |
-| `paper/journal/sections/` | Per-section LaTeX |
-| `paper/journal/tables/` | Auto-generated from CSV |
-| `docs/SUBMISSION.md` | Submit checklist |
-| `docs/author_response_letter.txt` | Reviewer response mapping |
-
-## Citation of numbers
-
-All quantitative claims in the results section map to files under `experiments/results/`. Do not edit CSVs by hand; re-run `.\scripts\run_all.ps1` instead.
-
-## License
-
-Research artifact for academic use. See paper for algorithm attributions (NIST PQC, liboqs/pqcrypto-dilithium, ed25519-dalek).
+## Lisensi
+Artifact penelitian akademis untuk penggunaan edukasi dan riset. Hak cipta algoritma dikembalikan pada pihak pengembang masing-masing (NIST PQC, liboqs/pqcrypto-dilithium, ed25519-dalek).

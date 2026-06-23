@@ -1,0 +1,139 @@
+\documentclass[12pt, a4paper, onecolumn]{report}
+
+% Package untuk pengaturan halaman dan tata letak
+\usepackage[top=4cm, bottom=3cm, left=4cm, right=3cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{setspace}
+\onehalfspacing
+
+% Package tambahan
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{amsmath, amssymb, amsfonts}
+
+% Pengaturan format judul bab
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\large\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {1ex}
+  {\large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\bfseries}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries}
+  {\thesubsection}{1em}{}
+
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+
+\begin{document}
+
+% ----------------------------------------------------
+% HALAMAN SAMBUL / COVER
+% ----------------------------------------------------
+\begin{titlepage}
+    \begin{center}
+        \setstretch{1.5}
+        \large
+        \textbf{PROPOSAL TUGAS AKHIR}\\[1.5cm]
+        
+        \Large
+        \textbf{ANALISIS KELAYAKAN, PORTABILITAS, DAN KARAKTERISASI BOTTLENECK VERIFIKASI ALGORITMA KRIPTOGRAFI PASCA-KUANTUM CRYSTALS-DILITHIUM PADA RUNTIME SEALEVEL UNTUK PERENCANAAN MIGRASI INFRASTRUKTUR BLOCKCHAIN BERKECEPATAN TINGGI}\\[1.5cm]
+        
+        \large
+        Diajukan sebagai salah satu syarat untuk memulai Tugas Akhir\\[1.5cm]
+        
+        \vspace{2cm}
+        
+        \textbf{Disusun oleh:}\\[0.5cm]
+        \textbf{Muhammad Fatih Maulana}\\
+        \textbf{NIM. 1207050073}\\[2cm]
+        
+        \textbf{PROGRAM STUDI TEKNIK INFORMATIKA}\\
+        \textbf{JURUSAN TEKNIK INFORMATIKA}\\
+        \textbf{FAKULTAS SAINS DAN TEKNOLOGI}\\
+        \textbf{UNIVERSITAS ISLAM NEGERI SUNAN GUNUNG DJATI BANDUNG}\\
+        \textbf{2026}
+    \end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ----------------------------------------------------
+% LEMBAR PENGESAHAN
+% ----------------------------------------------------
+\newpage
+\begin{center}
+    \large\textbf{LEMBAR PENGESAHAN}\\[1cm]
+    \textbf{ANALISIS KELAYAKAN, PORTABILITAS, DAN KARAKTERISASI BOTTLENECK VERIFIKASI ALGORITMA KRIPTOGRAFI PASCA-KUANTUM CRYSTALS-DILITHIUM PADA RUNTIME SEALEVEL UNTUK PERENCANAAN MIGRASI INFRASTRUKTUR BLOCKCHAIN BERKECEPATAN TINGGI}\\[1cm]
+    Disusun oleh:\\
+    \textbf{Muhammad Fatih Maulana}\\
+    \textbf{NIM. 1207050073}\\[1cm]
+    Telah disetujui pada tanggal: \makebox[4cm]{\dotfill}\\[2cm]
+\end{center}
+
+\noindent\begin{tabular}{@{}p{0.45\textwidth}p{0.1\textwidth}p{0.45\textwidth}@{}}
+    \centering Pembimbing I && \centering Pembimbing II \\[2cm]
+    \centering \textbf{Wisnu Uriawan, S.T., M.Kom.} && \centering \textbf{[Nama Pembimbing II]} \\
+    \centering NIP. [NIP Pembimbing I] && \centering NIP. [NIP Pembimbing II] \\
+\end{tabular}
+
+% ----------------------------------------------------
+% ABSTRAK
+% ----------------------------------------------------
+\newpage
+\begin{center}
+    \large\textbf{ABSTRAK}
+\end{center}
+\vspace{0.5cm}
+Arsitektur blockchain dengan throughput tinggi seperti Solana sangat bergantung pada kecepatan pemrosesan sub-milidetik pada sub-sistem verifikasi tanda tangan transaksi digital klasik Ed25519 dalam tahapan SigVerify serta paradigma eksekusi paralel multi-core runtime Sealevel. Namun, fondasi keamanan ini terancam secara sistemik oleh kehadiran komputer kuantum toleran salah (fault-tolerant quantum computers) di masa depan yang mampu menjalankan Algoritma Shor untuk memecahkan masalah logaritma diskret kurva eliptik (ECC) dalam skala waktu polinomial. Skenario ancaman "harvest now, decrypt later" berisiko merusak integritas registri aset dunia nyata (Real-World Assets / RWA) dan meretas identitas validator jangka panjang. Sebagai langkah mitigasi, National Institute of Standards and Technology (NIST) telah menstandardisasi skema kriptografi berbasis kisi (lattice-based cryptography) CRYSTALS-Dilithium (ML-DSA, FIPS 204). Kendati demikian, integrasi langsung skema ini ke dalam blockchain kelas Solana membentur dua kendala fisik struktural hulu: pembengkakan ukuran tanda tangan digital lepas menjadi 3309 byte (Dilithium3) yang menabrak restriksi kapasitas paket data Maximum Transmission Unit (MTU) 1280-byte pada protokol QUIC/Turbine, serta tingginya beban komputasi aritmatika ring polinomial menggunakan Number Theoretic Transform (NTT) yang mengancam batas kuota konsensus eksekusi maksimum sebesar 1,4 Juta Compute Unit (CU) per transaksi. Penelitian ini menyajikan studi kelayakan, karakterisasi performa, dan pemodelan dampak end-to-end migrasi PQC menggunakan peralatan pengujian mandiri (reproducible standalone harness) berbasis bahasa pemrograman Rust dengan backend pustaka pqcrypto-dilithium3 dan ed25519-dalek. Eksperimen divalidasi pada lingkungan komputasi tepi minimal kelas klien menggunakan prosesor Intel Core i7-8550U berinstruksi AVX2 tanpa akselerasi kartu grafis murni (no CUDA) untuk menentukan batas performa terendah (worst-case planning bounds) bagi simpul operator ringan (light-client). Rangkaian uji statistik non-parametrik Mann-Whitney U dan uji parametrik Welch t-test memvalidasi penolakan hipotesis kesamaan distribusi latensi mikro secara mutlak, merekam gap performa median yang masif sebesar 51,6 $\pm$ 3,5 $\mu$s untuk Ed25519 dibandingkan dengan 281,7 $\pm$ 26,9 $\mu$s untuk Dilithium3, yang menghasilkan nilai efek ukuran (effect size) Cohen's $d \approx 1,10$. Penskalaan konkurensi paralel melalui pool untai benang (thread pool) Rayon pada skenario penumpukan batch 64 dan penggunaan 8 thread menghasilkan indeks keluaran kapasitas throughput relatif hanya sebesar 17,5 $\pm$ 3,4\%. Pada lapisan simulasi kejadian diskret (discrete-event network simulator), dilaporkan bahwa muatan payload tanda tangan Dilithium3 terfragmentasi secara eksak menjadi 3 paket datagram hulu. Di bawah kondisi pemodelan gangguan hilangnya paket (packet loss) sebesar 1\%, skema kerugian independen menghasilkan batas reassembly sukses sebesar 97,31\%, sedangkan skema kerugian berkorelasi (common-cause correlated loss) menurunkan probabilitas keberhasilan hingga mencapai 96,00\%. Selanjutnya, pemodelan analitis manajemen kuota biaya konsensus offline ($W_{total}$) memprediksi terjadinya kondisi kemacetan sirkulasi eksekusi blok (concurrency stall threshold) tepat ketika volume transaksi menyentuh angka 64 di bawah limitasi anggaran 1,4 Juta CU. Sebagai bentuk luaran fungsional akhir, dibangun sebuah purwarupa fungsional sistem penyimpanan aset aman kuantum (off-chain quantum-resistant vault custody prototype) yang dilengkapi dengan mekanisme emisi rekaman log riwayat komprehensif terotomatisasi berformat JSONL. Hasil penelitian ini diharapkan menjadi fondasi perencanaan teknis dan peta jalan transisi arsitektur blockchain hulu menuju era aman kuantum.\\
+\textbf{Kata Kunci}: Kriptografi Pasca-Kuantum, CRYSTALS-Dilithium, Solana, Sealevel Runtime, SigVerify, Number Theoretic Transform, Compute Units, Fragmentasi Paket, Simulasi Kejadian Diskret, Log Audit.
+
+\newpage
+\begin{center}
+    \large\textbf{ABSTRACT}
+\end{center}
+\vspace{0.5cm}
+High-throughput decentralized blockchain architectures, exemplified by Solana, are foundationally optimized around sub-millisecond cryptographic verification routines executed via the native Ed25519 signature scheme within the parallel SigVerify pipeline and the multi-core Sealevel runtime. Nevertheless, this security paradigm faces systemic obsolescence from future fault-tolerant quantum computing systems capable of executing Shor’s algorithm, which resolves elliptic curve discrete logarithm problems (ECDLP) within polynomial time frames. Such capabilities introduce severe "harvest now, decrypt later" attack vectors, fatally undermining the multi-decade finality required for Real-World Asset (RWA) custody registries and validator identity structures. To mitigate this cryptographic vulnerability, the National Institute of Standards and Technology (NIST) has standardized lattice-based digital signature schemes, primarily CRYSTALS-Dilithium (standardized as ML-DSA under FIPS 204). However, integrating lattice cryptography into high-performance execution environments introduces critical architectural bottlenecks at two discrete infrastructural layers: payload data inflation, where a detached Dilithium3 signature expands to 3,309 bytes, clashing directly with the strict 1,280-byte Maximum Transmission Unit (MTU) payload boundaries of the Turbine/QUIC protocol layer; and massive computational overhead stemming from ring polynomial arithmetic and forward/inverse Number Theoretic Transforms (NTT), which directly threatens the standard 1.4 Million Compute Unit (CU) execution limit per transaction. This thesis proposal establishes a rigorous, empirical feasibility framework to benchmark and model post-quantum blockchain migration constraints via a standalone, open-source Rust evaluation harness driving pqcrypto-dilithium3 and ed25519-dalek cryptographic backends. Experiments are strictly performed on a client-class hardware architecture baseline (Intel Core i7-8550U, 4 cores, 8 threads, AVX2 vector lanes, no GPU/CUDA acceleration) to extract a conservative, worst-case operating envelope for edge operators and light-client validation layers. Rigorous statistical inferences via Mann-Whitney U and Welch’s t-tests conclusively reject equal latency distribution hypotheses, reporting a severe divergence in micro-benchmark medians (51.6 $\pm$ 3.5 $\mu$s for Ed25519 vs. 281.7 $\pm$ 26.9 $\mu$s for Dilithium3), resulting in a major standardized Cohen’s effect size ($d \approx 1.10$). Parallel throughput scheduling utilizing Rayon thread pools across a matched thread-batch matrix (8 threads, batch size of 64) demonstrates that Dilithium3 recovers a relative throughput index of only 17.5 $\pm$ 3.4\% of classical Ed25519 capacity. At the network layer, a discrete-event Python simulator demonstrates that Dilithium3 signature payloads force an exact fragmentation factor of 3 datagrams over 1,280-byte wire constraints. Under a 1\% marginal packet drop profile, the independent Bernoulli model yields a reassembly success bound of 97.31\%, whereas common-cause correlated loss drops packet reassembly success to 96.00\%. Furthermore, a calibrated offline analytical compute weight model ($W_{total}$) successfully predicts transactional budget starvation and concurrency stall thresholds at a boundary of 64 concurrent post-quantum verifications under the standard 1.4M CU protocol cap. The functional deliverable implements an off-chain quantum-secure vault custody prototype that emits auditable, structured transaction history lines in JSONL format. This research provides an essential, reproducible system-level roadmap for executing high-performance decentralized ledger migrations to quantum-safe environments.\\
+\textbf{Keywords}: Post-Quantum Cryptography, CRYSTALS-Dilithium, Solana, Sealevel Runtime, SigVerify, Number Theoretic Transform, Compute Units, Packet Fragmentation, Discrete-Event Simulation, Audit Logging.
+
+% ----------------------------------------------------
+% DAFTAR ISI, GAMBAR, TABEL
+% ----------------------------------------------------
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+
+% ----------------------------------------------------
+% ISI PROPOSAL (DIBAGI PER FILE)
+% ----------------------------------------------------
+\include{sections/bab1_pendahuluan}
+\include{sections/bab2_tinjauan_pustaka}
+\include{sections/bab3_metodologi}
+
+% ----------------------------------------------------
+% DAFTAR PUSTAKA
+% ----------------------------------------------------
+\newpage
+\addcontentsline{toc}{chapter}{DAFTAR PUSTAKA}
+\renewcommand{\bibname}{DAFTAR PUSTAKA}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
